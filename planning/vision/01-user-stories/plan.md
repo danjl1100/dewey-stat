@@ -1,0 +1,33 @@
+## Objective
+
+Define user stories to explore the dimensions of measuring future proposed solutions.
+
+Distill the user-stories into a very terse format that even a casual user stumbling upon the project can quickly skim to grok what problems the project aims to solve.
+
+## Scope
+Do not define exact requirements.
+
+## Brainstorming
+
+Initial Brief (as a series of layers):
+0. On a home server, files can be backed up by several methods: one-way mirrored to external devices (that themselves catalog versions, e.g. zfs auto snapshots) or sent as explicit backups to other servers (point in time, decaying, etc via tools like kopia or borg). Both of these have costs (space on a shared home nas, or cloud storage quota costs)
+1. Backups and mirrors are configured with varying processes, and it can be tedious to keep a global view of which folder sets are replicated via mirrors or backups
+2. Backups (and to a limited extent, mirrors too) have health checks associated with them
+    - how long since the last backup (e.g. backup misconfigured, connection unavailable, etc)
+    - check file integrity within certain kinds of backup (e.g. `git fsck`)
+    - check if too many files changed or deleted between snapshots (e.g. user error, ransom)
+3. Backup plans are good, but actual storage usage can be messy and not fall within the clean dividers of an existing replication plan. The user must be re-evaluate their files periodically to ensure critical data is not mistakenly kept in a non-replicated folder.  (conversely, detect storing huge archives of little value inside expensive replicated folders)
+    - Files across a host have varying intrinsic value to the user (even assuming a one-admin model), which weighs against backup retention cost, which files to mirror, etc.
+    - Visually reviewing file sizes for all folders, across all storage media (zfs pool datasets, disk partitions) at differing depth levels / folder scope can help the user verify their replication strategy matches their actual file storage patterns
+        - positive outcomes of this review may include adding/removing folders from backup/mirroring configurations, or moving or deleting files entirely if they are miscategorized based on their value
+4. Once the files are sorted into the right replication groupings, the user must ensure the replications are working as expected. Other than general automated monitoring (backups failed, connection errors) the user may also want inputs to guide periodic checks (date of last check, next scheduled date). This can help the user test manual recovery procedures, exercising the backup to verify passphrases are known, etc. With knowledge from the previous layer (which folders are backed by which strategy) it's a natural extension to also help track the verification schedule
+
+Additional details:
+- simple file browsers do not convey the size nor reveal patterns of space usage (thousands of small .mp3 files, with a few .flac or .wav files consuming huge swaths of space)
+- even state-of-the-art tools fall over when faced with massive (20TB zfs pools, multi-TB drives) sets of files
+    - difficult to marry the micro view (small folder of pictures) to the macro view (top-level folders, showing which one is using the most space by file type, or number of files)
+    - difficult to keeping responsiveness for the user, starting their perusal of file usage (in the micro) before the whole macro scan is complete
+- some folders are caches (e.g. CACHEDIR.TAG) should be treated intelligently, to ignore from the views similarly to how backups (and mirrors) may choose to exclude them
+
+- difficult to keep a general purpose tool, when intimate details of the backup/mirror configuration are needed (e.g. backups to S3, sftp by various tools, mirroring by syncthing or rsync etc.)
+
