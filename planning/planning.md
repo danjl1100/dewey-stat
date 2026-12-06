@@ -1,36 +1,83 @@
-This folder is the knowledge base focused on planning future work in the project, via subfolders specific to discrete tasks.
+# Planning
 
-## Purpose and Roles
+This folder is the knowledge base for planning future work, organized as one self-contained folder per discrete task.
 
-- **Focused-task work** all plan-specific information for the assigned task is in **one** self-contained plan subfolder. Of course, shared reference material outside the plan folder are permitted (avoid repeating globally-useful information in the plan, use a brief reference instead).
-- **Task planners** may review old/completed documents in plan subfolders, only if needed for context on creating the next plans. Construct the plan folder with the focused-task worker in mind. Note, however, that high-level goals are likely much more useful for the worker. DO NOT provide explicit implementations, but rather provide touchstones and give the rationale for the requirements to be fulfilled.  The worker has almost the same resources as the task planner, the only limitation they have is decreased visibility on how the task fits in the larger picture of past and future plans.
+This file is project-generic process, and can be copied to other projects unchanged. Project-specific state lives in [[todo]] and the category folders.
 
-NOTE: General concepts that are relevant for all future development belong in documentation outside of this task-oriented planning folder.
+General concepts relevant to all future development belong in project documentation outside this folder.
 
-## Planning Folder Structure
-This `planning` folder contains sub-folders for categories of task, then numbered folders for each task. Each folder's index.md describes that folder.
+## Roles
 
-Example structure:
+- **Planner** (human or agent): creates task folders and lists them in [[todo]]. Provide goals, touchstones, and the rationale behind requirements. DO NOT provide explicit implementations. Review closed plans only as needed for context. The executor has the same resources as the planner, except less visibility into how the task fits among past and future plans, so put that context in the plan.
+- **Executor** (agent, with user input): works exactly one task. All task-specific information is in that task's folder. Shared reference material outside the folder is fine; reference it briefly rather than repeating it.
+
+The executor's read set is: this file, [[todo]], the task's `<category>.md`, its `plan.md`, and whatever those link to.
+
+Either role, on finding a plan that doesn't conform to this process (missing sections, broken links), fixes the form without changing the intent.
+
+## Structure
+
 - `planning/`
-    - `planning.md` (this file)
-    - `meta/`
-        - `meta.md`
-        - `01-design-processes/`
+    - `planning.md`: process (this file, project-generic)
+    - `todo.md`: ordered list of open tasks (project-specific)
+    - `<category>/`
+        - `<category>.md`: purpose, where outputs go, category-wide constraints
+        - `<NN>-<short-name>/`
             - `plan.md`
-        - `02-refine-process-xyz-interactions/`
-            - `plan.md`
-    - `vision/`
-        - `vision.md`
-        - `01-define-requirements/`
-            - `plan.md`
-The structure can grow in breadth while maintaining targeted lookups into category subfolder's `<category>.md` summary and inner-most task `plan.md` details. Keep the upper-level category `<category>.md` files brief, instead referring to inner plans for details.
 
-This is a living knowledge structure. If a closed plan had a fatal flaw in the reasoning, it's OK to add a brief reference to the task that fixes the issue, to leave a trail for future task planners to avoid similar issues. Don't opine, be direct and to the point.
+- `<category>.md` is named after its folder. Keep it brief. No file listing; the directory and [[todo]] serve that purpose.
+- `<NN>` is a permanent ID within its category: increasing, never reused or renumbered. It is not a priority.
+- Create a new category only when a task fits no existing category's purpose and outputs.
+- Links use wikilinks with the path relative to `planning/`, without `.md`: `[[vision/01-user-stories/plan]]`.
 
-## Items
+## `plan.md` Anatomy
 
-The following plan subfolders are open for work. Removal from this list is the sole signal (within this planning folder) that a task is complete.
+| Section | Written by | When | Content |
+|---|---|---|---|
+| `Depends on:` line | planner | creation, optional | links to tasks that must close first |
+| `## Objective` | planner | creation | what, and why |
+| `## Scope` | planner | creation | boundaries, what not to do |
+| `## Done when` | planner | creation, optional | touchstones for completion |
+| `## Brainstorming` | planner | creation, optional | unordered thoughts, open questions |
+| `## Decisions` | executor | during work | questions resolved with the user, choices made, with brief rationale |
+| `## Outcome` | executor | at close | actions taken, follow-ups, process friction |
 
-- <./meta/01-roles>
-- <./vision/01-user-stories>
-- <./vision/02-top-requirements>
+Sections are only appended, never rewritten. The planner sections preserve the original intent.
+
+Template for new plans:
+
+```markdown
+Depends on: [[<category>/<NN>-<short-name>/plan]]
+
+## Objective
+
+## Scope
+
+## Done when
+
+## Brainstorming
+```
+
+Template for `## Outcome` (all terse):
+
+```markdown
+## Outcome
+- <action taken>
+
+Follow-ups:
+- <work discovered but not done here; the planner decides whether it becomes a task>
+
+Process friction:
+- <what in this process got in the way, or "none">
+```
+
+## Lifecycle
+
+1. **Plan**: create the task folder and `plan.md`, then add a link to [[todo]] at its priority position.
+2. **Execute**: take the first item in [[todo]] whose dependencies are closed. Commit work in logical commits. Stay within Scope; record Decisions as they are made. Discovered work goes to Follow-ups, not into scope.
+3. **Close**: in one final commit with message `close: <category>/<NN>-<short-name>`, add `## Outcome` and remove the item from [[todo]]. Keep this commit separate from the work commits, so a reviewer can drop it to reopen the task.
+4. **Revisit**: if a closed plan's reasoning later proves flawed, add one line at its top, `Superseded by: [[<link>]]` (or `Partially superseded by:`). Be direct; don't opine. Closed plans are otherwise not edited.
+
+A task is open if and only if it is listed in [[todo]]. A listed task with an Outcome, or an unlisted task without one, is inconsistent; fix it when found.
+
+When Process friction notes accumulate across closed plans, the planner schedules a `meta` task to review them.
