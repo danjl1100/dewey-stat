@@ -24,3 +24,28 @@ I listed scattered thoughts here, we can walk through them and discuss to better
 - are notes in the current `vision/vision.md` and `meta/meta.md` files scoped to the wrong place?
 
 - looking back at any particular `plan.md`, it should be clear at a high level what actions were taken (not just what was planned to be done).  the executor should probably provide a (very brief, very terse) list of actions done
+
+## Decisions
+- Planners are a mix of human and agents, so the process is documented for agents, including fixing nonconforming drafts.
+- Executors only append to `plan.md`; planner sections preserve original intent.
+- The executor closes the task in a separate final `close:` commit, which a reviewer can drop to reopen.
+- Git workflow is a single `agent` branch for work in progress, with the user-moved `upstream` as authoritative. It is repo-specific, so it lives in `AGENTS.md`, not `planning.md`.
+- Execution is serial, so there is no in-progress or claimed marker.
+- Reuse is by copying the folder: `planning.md` is project-generic, and the open list moved to `todo.md`.
+- Entry point is `AGENTS.md` alone; the harness reads it natively when no `CLAUDE.md` exists.
+- Links are wikilinks with paths relative to `planning/`: written once, clickable in Obsidian.
+- `<category>.md` naming is kept (works as an Obsidian folder note); task folder `<NN>` is a permanent ID, not a priority.
+- Role-specific files are deferred until `planning.md` grows past ~100 lines.
+
+## Outcome
+- Rewrote `planning.md` as generic process: roles, executor read set, structure rules, `plan.md` anatomy and templates, lifecycle, consistency rule.
+- Moved the open task list to `todo.md`.
+- Added root `AGENTS.md`: entry point plus git workflow.
+- Fixed typos in `vision/vision.md`; converted the link in `vision/02-top-requirements/plan.md` and added its `Depends on:` line.
+
+Follow-ups:
+- Script to check consistency (wikilinks resolve, listed tasks have no Outcome, unlisted tasks have one), e.g. in `checks.sh` once the project exists.
+- Meta task to review Process friction after the first few vision tasks close.
+
+Process friction:
+- none

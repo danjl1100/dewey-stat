@@ -1,6 +1,8 @@
+Depends on: [[vision/01-user-stories/plan]]
+
 ## Objective
 
-Define requirements the project must meet to best solve the [../01-user-stories].
+Define requirements the project must meet to best solve the [[vision/01-user-stories/plan]].
 
 ## Scope
 Do not create any code implementations.
