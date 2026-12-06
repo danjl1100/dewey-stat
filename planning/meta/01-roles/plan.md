@@ -36,3 +36,16 @@ I listed scattered thoughts here, we can walk through them and discuss to better
 - Links are wikilinks with paths relative to `planning/`: written once, clickable in Obsidian.
 - `<category>.md` naming is kept (works as an Obsidian folder note); task folder `<NN>` is a permanent ID, not a priority.
 - Role-specific files are deferred until `planning.md` grows past ~100 lines.
+
+## Outcome
+- Rewrote `planning.md` as generic process: roles, executor read set, structure rules, `plan.md` anatomy and templates, lifecycle, consistency rule.
+- Moved the open task list to `todo.md`.
+- Added root `AGENTS.md`: entry point plus git workflow.
+- Fixed typos in `vision/vision.md`; converted the link in `vision/02-top-requirements/plan.md` and added its `Depends on:` line.
+
+Follow-ups:
+- Script to check consistency (wikilinks resolve, listed tasks have no Outcome, unlisted tasks have one), e.g. in `checks.sh` once the project exists.
+- Meta task to review Process friction after the first few vision tasks close.
+
+Process friction:
+- none
