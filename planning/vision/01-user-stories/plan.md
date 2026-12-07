@@ -27,7 +27,8 @@ Additional details:
 - even state-of-the-art tools fall over when faced with massive (20TB zfs pools, multi-TB drives) sets of files
     - difficult to marry the micro view (small folder of pictures) to the macro view (top-level folders, showing which one is using the most space by file type, or number of files)
     - difficult to keeping responsiveness for the user, starting their perusal of file usage (in the micro) before the whole macro scan is complete
+    - initial scan time is non critical, and some delay when rescanning a modified folder (when user knows they just reorganized some files, externally) is fine. the important note is to keep the visualization for other folders usable while there's number crunching going on. Adjustments to the overall display when those parts complete is acceptable
 - some folders are caches (e.g. CACHEDIR.TAG) should be treated intelligently, to ignore from the views similarly to how backups (and mirrors) may choose to exclude them
-
 - difficult to keep a general purpose tool, when intimate details of the backup/mirror configuration are needed (e.g. backups to S3, sftp by various tools, mirroring by syncthing or rsync etc.)
+- while not a common use case, a user may want to scan a remote server, then examine the results offline later on their own computer
 

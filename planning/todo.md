@@ -2,3 +2,5 @@ Open tasks, in priority order. The executor takes the first item whose dependenc
 
 - [[vision/01-user-stories/plan]]
 - [[vision/02-top-requirements/plan]]
+- [[meta/02-check-script/plan]]
+- [[vision/03-ui-sketches/plan]]
