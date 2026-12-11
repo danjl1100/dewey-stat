@@ -38,3 +38,14 @@ Additional details:
 - The tool doesn't model how much data is worth. The admin judges value by eye from size, file type and protection status (R4/R5).
 - Stories use a short "want, so that value" format with IDs (M/H/R/V/A) so later plans can refer to them.
 - The full stories go in [[vision/01-user-stories/user-stories]]. The skimmable summary goes in the root `README.md` (a vision output), and 02 can refine it.
+
+## Outcome
+- Wrote 19 user stories in [[vision/01-user-stories/user-stories]], grouped as Map, Health, Review, Verify and Anywhere.
+- Added a root `README.md` with a 4-line summary that links to the full stories.
+
+Follow-ups:
+- 02 should decide whether the tool gathers backup health (H1–H3) itself or takes it from the admin or other tools. This sits right at the line of the "freeform, tool-agnostic" brainstorm.
+- No story covers remote or cloud-only data with no local copy. Revisit if that comes up.
+
+Process friction:
+- `plan.md` Anatomy doesn't say whether extra output files (like `user-stories.md`) belong in the task folder. 03 does this explicitly, so I followed that.
