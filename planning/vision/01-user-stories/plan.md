@@ -32,3 +32,9 @@ Additional details:
 - difficult to keep a general purpose tool, when intimate details of the backup/mirror configuration are needed (e.g. backups to S3, sftp by various tools, mirroring by syncthing or rsync etc.)
 - while not a common use case, a user may want to scan a remote server, then examine the results offline later on their own computer
 
+
+## Decisions
+- One admin is the only user. Other household members' files are just data.
+- The tool doesn't model how much data is worth. The admin judges value by eye from size, file type and protection status (R4/R5).
+- Stories use a short "want, so that value" format with IDs (M/H/R/V/A) so later plans can refer to them.
+- The full stories go in [[vision/01-user-stories/user-stories]]. The skimmable summary goes in the root `README.md` (a vision output), and 02 can refine it.
