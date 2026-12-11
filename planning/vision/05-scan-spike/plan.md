@@ -1,0 +1,32 @@
+Depends on: [[vision/02-top-requirements/plan]]
+
+## Objective
+
+Measure the hard performance and data questions on real storage before [[vision/04-top-design/plan]] fixes an architecture. R7/R8 (fast browsing of very large storage, while a scan is still running) is the biggest technical risk, and the design should rest on numbers, not guesses.
+
+## Scope
+Throwaway code only, kept in this plan's folder (scripts, small programs, result notes). Nothing goes into the project tree. The code is evidence, not a starting point for the real implementation.
+
+Any language is fine, even one different from what 04 picks. Note where results depend on the language or library (e.g. parallel directory walking).
+
+Don't design the index format or the UI. Measure what any design will be up against.
+
+TODO(review): which machines and pools can be scanned, and is running as root acceptable for the spike?
+
+## Done when
+- A results note in this folder answers the questions below with numbers from at least one real large pool (TODO(review): name the target, e.g. the 20 TB pool), plus a synthetic tree for repeatable runs.
+- Each answer ends with what it implies for 04 (one or two lines).
+- Scale targets from 02 are marked met, at risk, or not met by a naive approach.
+
+## Brainstorming
+Questions to answer:
+- **Shape of the data**: file and directory count, depth, largest directories (entries per folder), file type spread.
+- **Walk speed**: time for a full metadata walk, cold and warm cache, single-threaded vs parallel. How fast does the first top-level total arrive?
+- **Index size**: bytes per entry for a naive per-file record vs aggregates only (per folder, per type). Does a per-file index for the whole pool fit in memory or on disk comfortably? How big would a portable index for A1 be?
+- **Which size**: compare logical size vs space used on disk on zfs (compression, recordsize), hardlinks counted once vs per link, and what snapshots hold. Which numbers can be read cheaply, per file or per dataset (`zfs list`, `du` vs `du --apparent-size`)?
+- **Change detection** (R9, H3): can `zfs diff` between snapshots, or snapshot `used`/`written` properties, show what changed without a full walk? How fast and how detailed? What's the fallback on non-zfs disks (mtime walk)?
+- **Live browsing while scanning** (R8): roughly how often can partial totals be published without slowing the walk? Note behaviour, don't build a UI.
+- **Caches** (R6): how many `CACHEDIR.TAG` folders exist, and how much do they hold?
+- **Permissions**: what fails when scanning without root?
+
+Keep the spike short. If a question turns out deep, record what's known and list it as a Follow-up instead of chasing it.

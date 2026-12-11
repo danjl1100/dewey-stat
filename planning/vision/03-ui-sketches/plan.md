@@ -16,3 +16,5 @@ Do not modify any project files. This task is exploration with recommendations, 
 
 ## Brainstorming
 - rectangles view may need a reactive element to identify which path corresponds to the focused rectangle
+- if [[vision/02-top-requirements/plan]] deferred the shape of the product (web, TUI, desktop), sketch the main views in at least two shapes so the choice can be made from the mockups.
+- protection status (mirrored, backed up, both, neither) needs a visual encoding next to file-type color (R4/R5). Overlay, outline, separate mode? Show options.
