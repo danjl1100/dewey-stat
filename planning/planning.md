@@ -24,6 +24,7 @@ Either role, on finding a plan that doesn't conform to this process (missing sec
         - `<category>.md`: purpose, where outputs go, category-wide constraints
         - `<NN>-<short-name>/`
             - `plan.md`
+            - other files (optional): planning-only material (reference notes, mockups, scripts), linked from `plan.md`. Project outputs go where `<category>.md` says.
 
 - `<category>.md` is named after its folder. Keep it brief. No file listing; the directory and [[todo]] serve that purpose.
 - `<NN>` is a permanent ID within its category: increasing, never reused or renumbered. It is not a priority.
