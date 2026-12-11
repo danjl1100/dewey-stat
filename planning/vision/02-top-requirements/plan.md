@@ -6,7 +6,7 @@ Define requirements the project must meet to best solve the [[vision/01-user-sto
 
 ## Scope
 Do not create any code implementations.
-Creating comments for future tests modules is acceptable, as long as it doesn't constrain the possible designs to meet these requirements.
+Creating comments for future tests modules is acceptable, as long as it doesn't constrain the possible designs to meet these requirements (for now, don't even commit to a specific programming language, yet).
 Think - high-level test plan (OK), specific test cases assuming specific endpoints or interfaces (NO).
 
 ## Brainstorming
