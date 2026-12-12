@@ -17,3 +17,18 @@ No edits to other plans.  Add a terse mention of the script in [[planning]], but
 ## Brainstorming
 - Use commonly available / minimal setup scripting language. My top choices would be nushell or python, so python3 probably wins.
 - Keep the script as simple as possible (as it will have no external testing infrastructure, keeping lean as a planning asset)
+## Decisions
+- Python 3, stdlib only, single file `planning/check.py`; checks the folder it lives in, so it copies with `planning/`.
+- Required sections: `Objective` and `Scope` always; `Outcome` must be non-empty when present. Optional sections (`Done when`, `Brainstorming`, `Decisions`) are not checked.
+- Wikilinks inside code spans and fenced blocks are ignored, so templates and examples in `planning.md` stay valid. `|alias` and `#heading` suffixes are stripped; a target resolves as `<target>.md` or an existing file.
+- A task is any `<category>/<NN>-*/plan.md`; listed means linked from `todo.md`.
+
+## Outcome
+- Added `planning/check.py` and a two-line mention in `planning.md` (structure list, Lifecycle consistency rule).
+- Tested in a scratch copy: malformed link, unresolved link, Outcome while listed, unlisted without Outcome, empty Outcome, empty Scope, missing Objective all fail; the closed state passes.
+
+Follow-ups:
+- Run `python3 planning/check.py` from `checks.sh` once the project exists (already noted in [[vision/04-top-design/plan]]).
+
+Process friction:
+- none
