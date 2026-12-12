@@ -11,7 +11,7 @@ Any language is fine, even one different from what 04 picks. Note where results 
 
 Don't design the index format or the UI. Measure what any design will be up against.
 
-Worker sessions will create metric-collection scripts for admins to run on these machines:
+Create metric-collection scripts to talk admins through data collection. These machines are available:
 - host `milton`  (nixos)
 	- zpool `milton` contains a subset of `wilbur` datasets, ~1TB pub + ~300GB dan (see below)
 	- ~2TB boot drive, partitions for nix store, impermanence persisted data, etc.
@@ -22,11 +22,11 @@ Worker sessions will create metric-collection scripts for admins to run on these
 	- zpool `jeremy` has ~15TB used.   
 	- 900GB boot drive
 Note, however, that the machines are strictly offline/air-gapped for the purpose of this test.
-A script and instructions will be sent to that admin, to be manually audited, before running.
-Back-and-forth is permitted, though try to limit for logistical reasons.
-- script should be simple to expedite the data-safety audit of the script
-- output metrics log shall not contain any folder/file names
-Root access will not be available for initial runs on this spike. If a final metric run is needed with root access, that requires further data-safety review but is permissible.
+Script and instructions will be sent to the admin, to be manually audited before running.
+Back-and-forth is permitted, though of course try to limit for logistical reasons.
+- script should be straight-forward to understand (terse where possible), to expedite the data-safety audit of the script
+- returned output metrics log is allowed to contain dataset names and device/partition identifiers if needed, but shall not contain any specific sub-folder/file names (for data privacy reasons)
+Root access will not be available for initial runs on this spike. If a final metric run is needed with root access, that requires even deeper buy-in from the data-safety team, which is possible.
 
 ## Done when
 - A results note in this folder answers the questions below with numbers from at least one real large pool (any selection among `milton`, `wilbur`, `rpool`, `jeremy`)
