@@ -19,7 +19,7 @@ REQUIRED = ["Objective", "Scope"]
 problems: list[str] = []
 
 
-def prose_lines(path: Path):
+def prose_lines(path: Path) -> Iterator[tuple[int, str]]:
     """Yield (line number, text) outside fenced code blocks, code spans removed."""
     fenced = False
     for n, line in enumerate(path.read_text().splitlines(), 1):
@@ -46,33 +46,20 @@ def sections(path: Path) -> dict[str, str]:
     for _, line in prose_lines(path):
         m = HEADING.match(line)
         if m:
-            this_group: str | None = m.group(1)
-            if this_group is None:
-                raise ValueError("match group is None")
-            current = this_group
+            current = m.group(1)
             result[current] = ""
         elif current:
             result[current] += line.strip()
     return result
 
 
-def resolves(target: str):
+def resolves(target: str) -> bool:
+    """Whether a wikilink target names an existing file."""
     return bool(target) and ((ROOT / f"{target}.md").is_file() or (ROOT / target).is_file())
 
 
-for md in sorted(ROOT.rglob("*.md")):
-    for n, target in links(md):
-        if not resolves(target):
-            problems.append(f"{md.relative_to(ROOT)}:{n}: unresolved wikilink [[{target}]]")
-
-todo = ROOT / "todo.md"
-listed: set[str] = {t for _, t in links(todo)} if todo.is_file() else set()
-if not todo.is_file():
-    problems.append("todo.md: missing")
-
-for plan in sorted(ROOT.glob("*/*/plan.md")):
-    if not TASK_DIR.match(plan.parent.name):
-        continue
+def check_plan(plan: Path, listed: set[str]) -> None:
+    """Check one task's sections, and its Outcome against whether todo lists it."""
     name = plan.relative_to(ROOT).with_suffix("").as_posix()
     found = sections(plan)
     is_open = name in listed
@@ -87,6 +74,28 @@ for plan in sorted(ROOT.glob("*/*/plan.md")):
     if not is_open and "Outcome" not in found:
         problems.append(f"{name}: not listed in todo and has no '## Outcome'")
 
-for problem in problems:
-    print(problem)
-sys.exit(1 if problems else 0)
+
+def main() -> int:
+    """Check ROOT, print problems, and return the exit code."""
+    for md in sorted(ROOT.rglob("*.md")):
+        for n, target in links(md):
+            if not resolves(target):
+                problems.append(f"{md.relative_to(ROOT)}:{n}: unresolved wikilink [[{target}]]")
+
+    todo = ROOT / "todo.md"
+    listed: set[str] = {t for _, t in links(todo)} if todo.is_file() else set()
+    if not todo.is_file():
+        problems.append("todo.md: missing")
+
+    for plan in sorted(ROOT.glob("*/*/plan.md")):
+        if not TASK_DIR.match(plan.parent.name):
+            continue
+        check_plan(plan, listed)
+
+    for problem in problems:
+        print(problem)
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
