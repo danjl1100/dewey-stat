@@ -58,3 +58,26 @@ Requirements that are easy to forget:
 - **Index privacy**: the index holds every filename and path. Matters once it's copied off the server for A1.
 - **Read-only**: the tool never modifies scanned data. Moving and deleting stays with the admin.
 - Rough scale targets to carry into 05 (e.g. file count, pool size, time until the first folder can be browsed). Keep them approximate.
+
+## Decisions
+- Survey notes are in [[vision/02-top-requirements/prior-art]]. H1 and H2 are already covered well by other tools (dead-man switch monitors, each backup tool's own `check`), so this tool integrates or links out rather than rebuilding them.
+- Product shape: a scanner writes a portable index, and a local web UI reads it. A1 and R8 both need the scanner and viewer apart, and a web UI runs on any OS. 03 sketches web views only.
+- Health: H1 and H2 are deferred to later work. H3 is deferred too, because snapshot diffs are tool-specific; 05 still measures how fast change detection is.
+- Path → protection model: replications are defined by folder path (include and exclude). The most specific rule wins. The scanner finds mountpoints only to group results (boot drive vs. zfs datasets), not to define protection. The same data under different paths on different hosts is deferred.
+- Which size: record logical size and on-disk size both. The first slice displays one of them, picked from 05's results. Showing on-disk overhead as its own metric is a brainstorm for later.
+- Config and state: the admin writes TOML and keeps it in git. The tool manages only the index and caches it can rebuild. V3 exports Obsidian Tasks markdown. Reading completions back is later work, not the first slice.
+- Permissions: the scanner runs as a normal user and reports what it couldn't read, rather than failing.
+- Scale targets for 05: about 20 TB, about 50M files, first top-level totals within about a minute, and an index small enough to copy to a laptop.
+
+## Outcome
+- Surveyed size, health and verify tools in [[vision/02-top-requirements/prior-art]], with claims checked against docs.
+- Recorded the forks in `## Decisions`: web UI, path-based protection model, H1–H3 deferred, both sizes recorded, TOML config, non-root scanner.
+- Wrote `planning/vision/docs/requirements.md`: requirements traced to story IDs, split into first slice and later, plus a test plan per group and scale targets.
+- Updated `README.md`: how it works, what it doesn't do, Health and Verify marked planned.
+
+Follow-ups:
+- 03: how to show protection status next to file-type color on the treemap, folders still scanning, the "mixed" status, and logical vs. on-disk labels.
+- 05: which size the first slice displays; hardlinks counted once or per link; how often partial totals can be published; index size vs. file count; change-detection speed (H3); finding mountpoints without root.
+
+Process friction:
+- The plan asks for docs, READMEs and issue trackers, but the executor has no direct web access. Checking claims took a delegated fetch afterwards, so the survey was drafted from memory first.
