@@ -1,7 +1,5 @@
 Depends on: [[vision/02-top-requirements/plan]], [[vision/05-scan-spike/plan]]
 
-TODO(review): also depend on [[vision/03-ui-sketches/plan]]? Yes if the UI shape drives the module split; no if 02 already fixes the shape of the product.
-
 ## Objective
 Design the high level architecture of the application solving the requirements.
 
@@ -16,7 +14,7 @@ Base decisions on the requirements and first slice from [[vision/02-top-requirem
 - required dependencies added if there are any that are absolutely certain to meet the requirements
 - ci hook runs with at least one test running the do-nothing executable (to prove it's existence). either ignore the todo tests, or leave tests actually do-nothing to pass
 - `checks.sh` (or the CI hook) also runs the planning check script from [[meta/02-check-script/plan]].
-- A license is chosen and added (TODO(review): which license? or decide during execution).
+- A license is chosen and added: GPL or similar
 - The next implementation tasks are listed as Follow-ups, in order, matching the first slice from 02.
 
 ## Brainstorming

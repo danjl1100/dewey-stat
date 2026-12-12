@@ -11,10 +11,25 @@ Any language is fine, even one different from what 04 picks. Note where results 
 
 Don't design the index format or the UI. Measure what any design will be up against.
 
-TODO(review): which machines and pools can be scanned, and is running as root acceptable for the spike?
+Worker sessions will create metric-collection scripts for admins to run on these machines:
+- host `milton`  (nixos)
+	- zpool `milton` contains a subset of `wilbur` datasets, ~1TB pub + ~300GB dan (see below)
+	- ~2TB boot drive, partitions for nix store, impermanence persisted data, etc.
+- host `wilbur` (nixos)
+	- zpool `wilbur` has ~12TB used, not all filesystems are mounted (and thus shouldn't be scanned)
+	- zpool `rpool` has ~550GB used, again, only some are mounted, and some are root-only (not accessible for this spike)
+- host `jeremy` (debian)
+	- zpool `jeremy` has ~15TB used.   
+	- 900GB boot drive
+Note, however, that the machines are strictly offline/air-gapped for the purpose of this test.
+A script and instructions will be sent to that admin, to be manually audited, before running.
+Back-and-forth is permitted, though try to limit for logistical reasons.
+- script should be simple to expedite the data-safety audit of the script
+- output metrics log shall not contain any folder/file names
+Root access will not be available for initial runs on this spike. If a final metric run is needed with root access, that requires further data-safety review but is permissible.
 
 ## Done when
-- A results note in this folder answers the questions below with numbers from at least one real large pool (TODO(review): name the target, e.g. the 20 TB pool), plus a synthetic tree for repeatable runs.
+- A results note in this folder answers the questions below with numbers from at least one real large pool (any selection among `milton`, `wilbur`, `rpool`, `jeremy`)
 - Each answer ends with what it implies for 04 (one or two lines).
 - Scale targets from 02 are marked met, at risk, or not met by a naive approach.
 

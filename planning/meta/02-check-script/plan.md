@@ -4,6 +4,7 @@ Create a project-agnostic script (that lives in `planning`) to check the plannin
 - wikilinks resolve
 - tasks listed in [[todo]] listed tasks have no Outcome
 - unlisted tasks have Outcome
+- mandatory sections from the template are present and non-empty (contain at least some non-whitespace lines before the next heading)
 
 ## Scope
 No edits to other plans.  Add a terse mention of the script in [[planning]], but it will actually be enforced by the project's checks (once the project checks are established)
