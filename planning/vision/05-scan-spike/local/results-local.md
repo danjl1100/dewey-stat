@@ -36,3 +36,16 @@ Two repeats agreed within 2%. An earlier sweep was disturbed by an unrelated fil
 
 - A full rollup costs about 8 ns per folder. At about 5M folders (50M files at 10 files per folder), that is about 50–100 ms, so publishing once a second costs about 5–10% with a naive full rollup. An incremental rollup (only changed ancestors) would remove most of that.
 - With a depth-first walk, the root total grows linearly with time and only reaches the final value when the walk ends. Partial totals are lower bounds. Folders are complete early (the first top-level folder completed at the first publish), but a large top-level folder only completes near the end.
+
+## Index size (from `host/collect.py` on the same tree)
+
+5.53M entries (5.0M files, 526k folders). Generated names are short (mean 8 bytes) and repetitive, so the compressed sizes are optimistic; the host runs measure real names.
+
+| Encoding | Raw | Raw per entry | zlib -6 |
+|---|---|---|---|
+| Naive TSV, full path + size + blocks + mtime per file | 396 MB | 72 B | not measured |
+| Per file: name, parent folder id, size, blocks, mtime as varints | 93 MB | 17 B | 37.5 MB (6.8 B) |
+| Per folder only: totals plus per-extension count and bytes | 7.5 MB | 1.4 B per file | 4.4 MB |
+
+- Per-file cost is about name length + 9 bytes. Most of the naive cost comes from repeating parent paths.
+- Survey overhead: `collect.py` walked at 124k entries/s (45 s), about 4× slower than a plain Python walk. Compression took 3.5 s more. Peak RSS was 81 MB.
