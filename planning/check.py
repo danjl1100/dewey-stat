@@ -4,6 +4,7 @@
 Usage: python3 planning/check.py   (checks the folder this script lives in)
 Exits 1 and lists problems if any are found.
 """
+from collections.abc import Iterator
 import re
 import sys
 from pathlib import Path
@@ -15,10 +16,10 @@ HEADING = re.compile(r"^##\s+(.+?)\s*$")
 TASK_DIR = re.compile(r"^\d+-")
 REQUIRED = ["Objective", "Scope"]
 
-problems = []
+problems: list[str] = []
 
 
-def prose_lines(path):
+def prose_lines(path: Path):
     """Yield (line number, text) outside fenced code blocks, code spans removed."""
     fenced = False
     for n, line in enumerate(path.read_text().splitlines(), 1):
@@ -28,29 +29,34 @@ def prose_lines(path):
             yield n, CODE_SPAN.sub("", line)
 
 
-def links(path):
+def links(path: Path) -> Iterator[tuple[int, str]]:
     """Yield (line number, target) for each wikilink, reporting malformed ones."""
     for n, line in prose_lines(path):
         if "[[" in LINK.sub("", line) or "]]" in LINK.sub("", line):
             problems.append(f"{path.relative_to(ROOT)}:{n}: malformed wikilink")
-        for target in LINK.findall(line):
+        targets: list[str] = LINK.findall(line)
+        for target in targets:
             yield n, re.split(r"[|#]", target)[0].strip()
 
 
-def sections(path):
+def sections(path: Path) -> dict[str, str]:
     """Map each `## ` heading to its body text."""
-    result, current = {}, None
+    result: dict[str, str] = {}
+    current: str | None = None
     for _, line in prose_lines(path):
         m = HEADING.match(line)
         if m:
-            current = m.group(1)
+            this_group: str | None = m.group(1)
+            if this_group is None:
+                raise ValueError("match group is None")
+            current = this_group
             result[current] = ""
         elif current:
             result[current] += line.strip()
     return result
 
 
-def resolves(target):
+def resolves(target: str):
     return bool(target) and ((ROOT / f"{target}.md").is_file() or (ROOT / target).is_file())
 
 
@@ -60,7 +66,7 @@ for md in sorted(ROOT.rglob("*.md")):
             problems.append(f"{md.relative_to(ROOT)}:{n}: unresolved wikilink [[{target}]]")
 
 todo = ROOT / "todo.md"
-listed = {t for _, t in links(todo)} if todo.is_file() else set()
+listed: set[str] = {t for _, t in links(todo)} if todo.is_file() else set()
 if not todo.is_file():
     problems.append("todo.md: missing")
 
