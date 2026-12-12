@@ -20,6 +20,7 @@ Either role, on finding a plan that doesn't conform to this process (missing sec
 - `planning/`
     - `planning.md`: process (this file, project-generic)
     - `todo.md`: ordered list of open tasks (project-specific)
+    - `check.py`: conformance check for this folder (project-generic)
     - `<category>/`
         - `<category>.md`: purpose, where outputs go, category-wide constraints
         - `<NN>-<short-name>/`
@@ -80,5 +81,6 @@ Process friction:
 4. **Revisit**: if a closed plan's reasoning later proves flawed, add one line at its top, `Superseded by: [[<link>]]` (or `Partially superseded by:`). Be direct; don't opine. Closed plans are otherwise not edited.
 
 A task is open if and only if it is listed in [[todo]]. A listed task with an Outcome, or an unlisted task without one, is inconsistent; fix it when found.
+`python3 planning/check.py` reports these, unresolved wikilinks, and missing or empty required sections.
 
 When Process friction notes accumulate across closed plans, the planner schedules a `meta` task to review them.
