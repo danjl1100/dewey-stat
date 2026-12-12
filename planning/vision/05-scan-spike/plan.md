@@ -50,3 +50,7 @@ Questions to answer:
 - **Permissions**: what fails when scanning without root?
 
 Keep the spike short. If a question turns out deep, record what's known and list it as a Follow-up instead of chasing it.
+
+## Decisions
+- Local first: a generated 5M-file tree (`local/gen_tree.py`) on ext4, warm cache only. Results in `local/results-local.md`.
+- Host runs use a stdlib Python script for data shape, sizes and encodings, plus the std-only Rust walker from `local/walk` for parallel timing. Python threads slowed warm walks locally (GIL), so they can't stand in for a native parallel walker. The user accepted the extra audit and build step.
