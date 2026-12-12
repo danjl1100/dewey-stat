@@ -68,3 +68,16 @@ Requirements that are easy to forget:
 - Config and state: the admin writes TOML and keeps it in git. The tool manages only the index and caches it can rebuild. V3 exports Obsidian Tasks markdown. Reading completions back is later work, not the first slice.
 - Permissions: the scanner runs as a normal user and reports what it couldn't read, rather than failing.
 - Scale targets for 05: about 20 TB, about 50M files, first top-level totals within about a minute, and an index small enough to copy to a laptop.
+
+## Outcome
+- Surveyed size, health and verify tools in [[vision/02-top-requirements/prior-art]], with claims checked against docs.
+- Recorded the forks in `## Decisions`: web UI, path-based protection model, H1–H3 deferred, both sizes recorded, TOML config, non-root scanner.
+- Wrote `planning/vision/docs/requirements.md`: requirements traced to story IDs, split into first slice and later, plus a test plan per group and scale targets.
+- Updated `README.md`: how it works, what it doesn't do, Health and Verify marked planned.
+
+Follow-ups:
+- 03: how to show protection status next to file-type color on the treemap, folders still scanning, the "mixed" status, and logical vs. on-disk labels.
+- 05: which size the first slice displays; hardlinks counted once or per link; how often partial totals can be published; index size vs. file count; change-detection speed (H3); finding mountpoints without root.
+
+Process friction:
+- The plan asks for docs, READMEs and issue trackers, but the executor has no direct web access. Checking claims took a delegated fetch afterwards, so the survey was drafted from memory first.
