@@ -1,0 +1,363 @@
+######## jeremy
+cpus=12 kernel=6.12.118+deb13-amd64 python=3.14.10
+MemTotal: 16326688 kB
+zpool jeremy size=19997G alloc=15876G
+zfs list filesystems: 19 in 0.025s
+zfs list snapshots: 1518 in 1.289s; sum of per-snapshot used=26G
+findmnt entries: 21
+datasets >= 5G (GB): name mounted used logicalused referenced usedbysnapshots compressratio compression | snapshots sum_snap_used newest_age_h
+  jeremy yes 16090 16325 0 0 1.02 lz4 | 80 0.0 0.1
+  jeremy/user1 yes 7038 7361 1993 5045 1.04 lz4 | 80 0.0 0.1
+  jeremy/daniel yes 815 837 789 8 1.02 lz4 | 80 0.1 0.1
+  jeremy/daniel/safe yes 18 18 18 0 1.00 lz4 | 80 0.0 0.1
+  jeremy/public yes 6732 6820 0 0 1.01 lz4 | 80 0.0 0.1
+  jeremy/public/UNCATEGORIZED yes 1194 1255 1194 0 1.05 lz4 | 80 0.0 0.1
+  jeremy/public/movie yes 580 584 579 0 1.00 lz4 | 80 0.4 0.1
+  jeremy/public/music yes 252 255 252 0 1.01 lz4 | 80 0.0 0.1
+  jeremy/public/picture yes 261 263 261 0 1.00 lz4 | 80 0.0 0.1
+  jeremy/public/tv yes 4446 4463 4444 2 1.00 lz4 | 80 1.8 0.1
+  jeremy/user3 yes 1082 1096 1082 0 1.01 lz4 | 80 0.0 0.1
+  jeremy/sys yes 206 209 0 0 1.02 lz4 | 79 0.0 0.1
+  jeremy/sys/immich yes 206 209 175 31 1.02 lz4 | 79 23.9 0.1
+survey over 18 distinct roots
+  files=3991278 dirs=737636 symlinks=54205 other=3 entries=4783122 files_per_dir=5.4
+  logical=11.51TB on_disk=11.33TB files_with_disk<size=263788 mtime_in_future=10
+  name_mean=33.5B path_mean=94.3B name_max=242B
+  hardlinked_entries=44 repeat_links=23 repeat_bytes=0.04GB
+  CACHEDIR.TAG dirs=12 files=240136 logical=6.07GB disk=6.97GB
+  errors={'scandir_Permission denied': 813, 'stat_Permission denied': 6}
+  index: naive_tsv=466MB (97B/entry) per_file_varint=199MB (41.6B/entry) zlib=99MB (20.6B/entry) per_dir_agg=14.1MB zlib=6.8MB (3.53B/file)
+  python survey walk=2600s (1840 entries/s)
+  depth: max=28 mode=7 dirs_at_depth>=10=102771
+  entries_per_dir log2 histogram={0: 35343, 1: 349376, 2: 128159, 3: 91885, 4: 83136, 5: 37466, 6: 5373, 7: 3267, 8: 1500, 9: 970, 10: 211, 11: 59, 12: 37, 13: 19, 14: 15, 15: 6, 18: 1} largest=[11384, 11572, 12429, 17410, 17734, 20509, 24318, 30057, 30699, 201285]
+  median file size < 2^11 B
+  files >=1MiB: 727545 (18% of files, 98.9% of bytes); files <64KiB: 74% of files, 0.12% of bytes
+  ext by bytes [ext,GB,files]: [['mp4', 3452, 28659], ['mkv', 2559, 5106], ['zip', 930, 2478], ['mp3', 848, 49203], ['jpg', 636, 446527], ['cr2', 592, 18209], ['zst', 439, 432091], ['avi', 365, 3260], ['m4v', 142, 379], ['<rare>', 137, 6195], ['webm', 128, 588], ['opus', 126, 18538]]
+  ext by count [ext,files]: [['<none>', 1179868], ['jpg', 446527], ['zst', 432091], ['nix', 339764], ['f', 238433], ['js', 107378], ['html', 64954], ['json', 51090], ['mp3', 49203], ['xml', 42255], ['java', 40909], ['h', 40687]] distinct_after_bucketing=284
+  mtime age bins (first match, files/GB): <1d:3326/3 <7d:11781/7 <30d:69208/93 <365d:543487/1011
+  /: entries=3156925 python_entries_per_s=22183 max_depth=19 largest_dir=201285 top3_children[files,GB]=[[444644, 451], [1365775, 65], [720756, 14]] errors={'scandir_Permission denied': 153, 'stat_Permission denied': 6} cache_dirs=6 cache_files=240070 cache_GB=6.07
+  /jeremy/user1: entries=568853 python_entries_per_s=1583 max_depth=21 largest_dir=30699 top3_children[files,GB]=[[498826, 1609], [92, 135], [2141, 102]] errors={'scandir_Permission denied': 280} cache_dirs=3 cache_files=48 cache_GB=0.00
+  /jeremy/daniel: entries=433277 python_entries_per_s=1525 max_depth=28 largest_dir=2423 top3_children[files,GB]=[[266946, 641], [53750, 160], [34192, 9]] errors={'scandir_Permission denied': 378} cache_dirs=3 cache_files=18 cache_GB=0.00
+  /jeremy/user3: entries=227641 python_entries_per_s=30298 max_depth=17 largest_dir=9609 top3_children[files,GB]=[[94789, 771], [56996, 121], [3270, 117]] errors={} cache_dirs=0 cache_files=0 cache_GB=0.00
+  /jeremy/sys/immich: entries=187877 python_entries_per_s=110 max_depth=4 largest_dir=1194 top3_children[files,GB]=[[57534, 139], [2864, 16], [69242, 15]] errors={} cache_dirs=0 cache_files=0 cache_GB=0.00
+-- run 1 walks (Rust walker; first = whatever was cached, then collect.py, then warm)
+root: entries files dirs logical_GB disk_GB errors max_entries hardlinked | pass=walk_s ...
+  /: 3210933 2699254 511679 535 544 159 201285 44 | first8=15.04 warm1=70.79 warm4=19.11 warm16=7.92
+    warm1: rollup_mean_ms=10.8 clone_max_ms=21.8 seen_so_far 1.0s:2%f/0%b 9.0s:22%f/2%b 17.1s:43%f/2%b 25.1s:62%f/47%b 33.2s:74%f/98%b 41.3s:79%f/98%b 49.4s:87%f/99%b 57.6s:91%f/99%b 65.8s:96%f/100%b
+  /jeremy/user1: 568856 501602 67254 2071 1992 280 30699 0 | first8=93.23 warm1=388.71 warm4=9.94 warm16=0.60
+    first8: rollup_mean_ms=1.8 clone_max_ms=2.8 seen_so_far 1.0s:0%f/15%b 12.0s:8%f/28%b 23.0s:20%f/28%b 34.0s:36%f/32%b 45.1s:50%f/60%b 56.1s:74%f/69%b 67.1s:90%f/88%b 78.1s:92%f/88%b 89.2s:98%f/93%b
+    warm1: rollup_mean_ms=1.3 clone_max_ms=3.2 seen_so_far 1.0s:0%f/0%b 49.0s:2%f/23%b 97.0s:10%f/28%b 145.1s:28%f/28%b 193.2s:43%f/52%b 241.2s:75%f/66%b 289.3s:89%f/87%b 337.5s:95%f/93%b 385.6s:100%f/97%b
+  /jeremy/user2: 1267 1134 133 1 1 0 184 0 | first8=0.84 warm1=2.01 warm4=0.01 warm16=0.00
+  /jeremy/daniel: 433445 359933 73512 812 788 378 2423 0 | first8=109.20 warm1=353.60 warm4=1.80 warm16=1.25
+    first8: rollup_mean_ms=1.7 clone_max_ms=3.1 seen_so_far 1.0s:0%f/2%b 14.0s:4%f/3%b 27.0s:16%f/14%b 40.0s:36%f/56%b 53.1s:52%f/81%b 66.1s:76%f/96%b 79.1s:91%f/99%b 92.2s:92%f/99%b 105.2s:98%f/100%b
+    warm1: rollup_mean_ms=1.2 clone_max_ms=6.2 seen_so_far 1.0s:1%f/0%b 45.0s:6%f/0%b 89.0s:9%f/1%b 133.1s:24%f/31%b 177.1s:33%f/61%b 221.2s:49%f/64%b 265.2s:57%f/65%b 309.4s:90%f/84%b 353.5s:100%f/99%b
+  /jeremy/daniel/safe: 1252 1207 45 18 18 0 466 0 | first8=0.33 warm1=1.39 warm4=0.00 warm16=0.00
+  /jeremy/public: 9547 6280 3267 0 0 0 215 0 | first8=1.82 warm1=7.21 warm4=0.04 warm16=0.02
+  /jeremy/public/UNCATEGORIZED: 42777 41364 1413 1254 1194 0 4364 0 | first8=4.28 warm1=22.77 warm4=0.05 warm16=0.03
+  /jeremy/public/movie: 2189 1846 343 583 579 0 212 0 | first8=1.26 warm1=2.86 warm4=0.01 warm16=0.01
+  /jeremy/public/music: 48413 45194 3219 252 252 0 20509 0 | first8=6.72 warm1=2.51 warm4=0.10 warm16=0.09
+  /jeremy/public/picture: 33282 33169 113 261 261 0 3082 0 | first8=6.35 warm1=0.21 warm4=0.04 warm16=0.02
+  /jeremy/public/tv: 15610 14024 1586 4460 4444 0 910 0 | first8=8.08 warm1=28.64 warm4=0.03 warm16=0.01
+  /jeremy/user3: 227642 210796 16846 1087 1082 0 9609 0 | first8=12.18 warm1=66.17 warm4=0.34 warm16=0.15
+    warm1: rollup_mean_ms=0.2 clone_max_ms=0.7 seen_so_far 1.0s:4%f/9%b 9.0s:46%f/71%b 17.0s:53%f/79%b 25.0s:59%f/81%b 33.0s:71%f/83%b 41.0s:79%f/88%b 49.0s:85%f/88%b 57.0s:91%f/88%b 65.0s:97%f/93%b
+  /jeremy/sys/immich: 187877 129658 58219 173 174 0 1194 0 | first8=408.12 warm1=1748.82 warm4=2.05 warm16=1.60
+    first8: rollup_mean_ms=0.7 clone_max_ms=2.4 seen_so_far 1.0s:0%f/2%b 52.0s:12%f/13%b 103.0s:22%f/14%b 154.1s:32%f/16%b 205.1s:42%f/18%b 256.1s:52%f/19%b 307.2s:100%f/100%b 358.3s:100%f/100%b
+    warm1: rollup_mean_ms=0.6 clone_max_ms=3.2 seen_so_far 1.0s:0%f/0%b 219.0s:10%f/2%b 437.1s:21%f/3%b 655.2s:31%f/5%b 873.3s:42%f/7%b 1091.4s:52%f/9%b 1309.7s:100%f/100%b 1528.0s:100%f/100%b 1746.3s:100%f/100%b
+  start 2026-12-13 19:25:46 cpus=12 arc: size=4439101280 metadata_size=2735319040 arc_meta_used=4065339232
+  end 2026-12-13 21:07:14 arc: size=5914620520 metadata_size=3101330944 arc_meta_used=5690277480
+-- run 2 cold walks (root.sh; ARC size before>after each drop)
+root: entries files dirs logical_GB disk_GB errors max_entries hardlinked | pass=walk_s ...
+  /: 3211238 2699559 511679 535 544 159 201341 44 | cold1=76.36[arc 1.97>0.57G] cold4=20.58[arc 0.70>0.58G] cold16=7.84[arc 0.61>0.55G]
+    cold1: rollup_mean_ms=9.4 clone_max_ms=26.8 seen_so_far 1.0s:2%f/0%b 10.0s:18%f/2%b 19.1s:40%f/2%b 28.1s:57%f/25%b 37.1s:70%f/89%b 46.2s:78%f/98%b 55.3s:86%f/99%b 64.5s:92%f/100%b 73.7s:97%f/100%b
+  /jeremy/user1: 568856 501602 67254 2071 1992 280 30699 0 | cold1=472.26[arc 0.55>0.55G] cold4=158.70[arc 2.88>0.55G] cold16=76.09[arc 2.17>0.56G]
+    cold1: rollup_mean_ms=1.2 clone_max_ms=3.1 seen_so_far 1.0s:0%f/5%b 60.0s:4%f/27%b 119.1s:23%f/28%b 178.1s:29%f/28%b 237.2s:45%f/55%b 296.3s:77%f/67%b 355.4s:89%f/87%b 414.5s:95%f/93%b
+    cold4: rollup_mean_ms=1.8 clone_max_ms=2.9 seen_so_far 1.0s:0%f/12%b 20.0s:8%f/25%b 39.0s:25%f/26%b 58.1s:37%f/35%b 77.1s:48%f/52%b 96.1s:77%f/64%b 115.2s:91%f/85%b 134.2s:93%f/86%b 153.3s:98%f/91%b
+    cold16: rollup_mean_ms=1.6 clone_max_ms=3.4 seen_so_far 1.0s:0%f/12%b 10.0s:8%f/35%b 19.0s:18%f/35%b 28.0s:30%f/36%b 37.0s:45%f/48%b 46.1s:69%f/65%b 55.1s:79%f/72%b 64.1s:91%f/81%b 73.1s:98%f/85%b
+  /jeremy/user2: 1267 1134 133 1 1 0 184 0 | cold1=4.02[arc 0.56>0.56G] cold4=0.35[arc 0.56>0.54G] cold16=0.01[arc 0.54>0.54G]
+  /jeremy/daniel: 433445 359933 73512 812 788 378 2423 0 | cold1=538.29[arc 0.54>0.53G] cold4=224.36[arc 1.96>0.62G] cold16=101.24[arc 1.89>0.62G]
+    cold1: rollup_mean_ms=0.7 clone_max_ms=4.5 seen_so_far 1.0s:0%f/0%b 68.0s:1%f/0%b 135.0s:6%f/0%b 202.0s:8%f/1%b 269.1s:14%f/2%b 336.1s:17%f/4%b 403.1s:30%f/60%b 470.3s:88%f/84%b 537.5s:100%f/98%b
+    cold4: rollup_mean_ms=1.2 clone_max_ms=2.7 seen_so_far 1.0s:0%f/0%b 29.0s:15%f/20%b 57.0s:17%f/20%b 85.1s:25%f/21%b 113.1s:32%f/27%b 141.1s:43%f/88%b 169.2s:62%f/91%b 197.3s:76%f/92%b 225.3s:100%f/100%b
+    cold16: rollup_mean_ms=1.5 clone_max_ms=3.2 seen_so_far 1.0s:0%f/0%b 13.0s:5%f/14%b 25.0s:9%f/15%b 37.0s:34%f/29%b 49.0s:45%f/41%b 61.1s:48%f/64%b 73.1s:64%f/92%b 85.1s:74%f/95%b 97.2s:92%f/96%b
+  /jeremy/daniel/safe: 1252 1207 45 18 18 0 466 0 | cold1=2.32[arc 1.95>0.67G] cold4=0.13[arc 0.54>0.53G] cold16=0.02[arc 0.54>0.53G]
+  /jeremy/public: 9547 6280 3267 0 0 0 215 0 | cold1=9.25[arc 0.54>0.53G] cold4=0.23[arc 0.57>0.54G] cold16=0.70[arc 0.55>0.55G]
+  /jeremy/public/UNCATEGORIZED: 42777 41364 1413 1254 1194 0 4364 0 | cold1=22.40[arc 0.55>0.55G] cold4=2.10[arc 0.68>0.55G] cold16=2.82[arc 0.63>0.53G]
+  /jeremy/public/movie: 2189 1846 343 583 579 0 212 0 | cold1=7.23[arc 0.62>0.53G] cold4=0.04[arc 0.55>0.54G] cold16=0.02[arc 0.54>0.54G]
+  /jeremy/public/music: 48413 45194 3219 252 252 0 20509 0 | cold1=37.64[arc 0.54>0.54G] cold4=5.59[arc 0.73>0.55G] cold16=3.29[arc 0.70>0.55G]
+    cold1: rollup_mean_ms=0.0 clone_max_ms=0.1 seen_so_far 1.0s:0%f/0%b 5.0s:3%f/4%b 9.0s:7%f/7%b 13.0s:9%f/10%b 17.0s:12%f/12%b 21.0s:14%f/16%b 25.0s:89%f/91%b 29.0s:93%f/93%b 33.0s:96%f/96%b 37.0s:99%f/100%b
+  /jeremy/public/picture: 33282 33169 113 261 261 0 3082 0 | cold1=34.61[arc 0.69>0.57G] cold4=7.38[arc 0.64>0.54G] cold16=6.09[arc 0.62>0.58G]
+    cold1: rollup_mean_ms=0.0 clone_max_ms=0.0 seen_so_far 1.0s:3%f/2%b 5.0s:31%f/3%b 9.0s:38%f/3%b 13.0s:53%f/10%b 17.0s:58%f/21%b 21.0s:70%f/48%b 25.0s:78%f/54%b 29.0s:86%f/64%b 33.0s:94%f/85%b
+  /jeremy/public/tv: 15610 14024 1586 4460 4444 0 910 0 | cold1=25.98[arc 0.60>0.53G] cold4=2.75[arc 0.61>0.52G] cold16=1.89[arc 0.59>0.52G]
+  /jeremy/user3: 227642 210796 16846 1087 1082 0 9609 0 | cold1=111.52[arc 0.58>0.52G] cold4=64.46[arc 1.22>0.54G] cold16=41.25[arc 1.21>0.52G]
+    cold1: rollup_mean_ms=0.2 clone_max_ms=0.8 seen_so_far 1.0s:0%f/0%b 15.0s:33%f/29%b 29.0s:48%f/73%b 43.0s:55%f/79%b 57.0s:63%f/83%b 71.0s:74%f/84%b 85.0s:83%f/88%b 99.0s:91%f/88%b
+    cold4: rollup_mean_ms=0.1 clone_max_ms=0.8 seen_so_far 1.0s:0%f/0%b 9.0s:6%f/10%b 17.0s:21%f/18%b 25.0s:36%f/50%b 33.0s:44%f/66%b 41.0s:60%f/81%b 49.0s:72%f/84%b 57.0s:86%f/99%b 65.0s:100%f/100%b
+    cold16: rollup_mean_ms=0.1 clone_max_ms=0.7 seen_so_far 1.0s:0%f/1%b 6.0s:8%f/16%b 11.0s:17%f/41%b 16.0s:26%f/49%b 21.0s:44%f/69%b 26.0s:61%f/78%b 31.0s:73%f/86%b 36.0s:88%f/88%b 41.0s:99%f/99%b
+  /jeremy/sys/immich: 187877 129658 58219 173 174 0 1194 0 | cold1=1294.21[arc 0.53>0.53G] cold4=764.07[arc 1.78>0.76G] cold16=320.23[arc 1.74>0.71G]
+    cold1: rollup_mean_ms=0.3 clone_max_ms=1.7 seen_so_far 1.0s:0%f/0%b 162.0s:6%f/1%b 323.0s:13%f/2%b 484.1s:20%f/3%b 645.1s:28%f/5%b 806.2s:35%f/6%b 967.3s:38%f/6%b 1128.4s:46%f/8%b 1289.5s:54%f/13%b
+    cold4: rollup_mean_ms=0.8 clone_max_ms=3.0 seen_so_far 1.0s:0%f/1%b 96.0s:2%f/11%b 191.1s:2%f/11%b 286.2s:6%f/12%b 381.2s:17%f/13%b 476.3s:27%f/15%b 571.4s:38%f/17%b 666.6s:48%f/19%b 761.7s:86%f/79%b
+    cold16: rollup_mean_ms=0.7 clone_max_ms=2.3 seen_so_far 1.0s:0%f/1%b 41.0s:53%f/92%b 81.0s:63%f/94%b 121.0s:74%f/96%b 161.1s:84%f/97%b 201.1s:94%f/99%b 241.2s:100%f/100%b 281.2s:100%f/100%b
+
+######## wilbur
+cpus=16 kernel=6.18.66 python=3.14.10
+MemTotal: 32787564 kB
+zpool rpool size=1993G alloc=583G
+zpool wilbur size=19997G alloc=13120G
+zfs list filesystems: 59 in 0.085s
+zfs list snapshots: 5866 in 24.444s; sum of per-snapshot used=471G
+findmnt entries: 156
+datasets >= 5G (GB): name mounted used logicalused referenced usedbysnapshots compressratio compression | snapshots sum_snap_used newest_age_h
+  rpool no 588 696 0 0 1.21 lz4 | 65 0.0 0.0
+  rpool/backup yes 393 469 0 0 1.19 lz4 | 103 0.0 0.1
+  rpool/backup/timemachine yes 393 469 389 4 1.19 lz4 | 43 1.4 0.1
+  rpool/old_home no 110 118 0 0 1.06 lz4 | 65 0.0 0.0
+  rpool/old_home/daniel no 27 33 27 0 1.22 lz4 | 130 0.0 0.0
+  rpool/old_home/syncthing no 83 85 37 46 1.01 lz4 | 126 28.0 0.0
+  rpool/persist-home no 41 50 0 0 1.40 lz4 | 62 0.0 0.0
+  rpool/persist-home/dotfiles yes 7 7 2 5 2.12 lz4 | 56 4.7 0.0
+  rpool/persist-home/syncthing yes 30 38 46 18 1.28 lz4 | 65 10.1 0.0
+  rpool/var no 39 59 0 0 1.68 lz4 | 66 0.0 0.0
+  rpool/var/lib no 39 59 0 0 1.68 lz4 | 65 0.0 0.0
+  rpool/var/lib/kopia yes 36 55 14 22 1.68 lz4 | 66 8.4 0.0
+  wilbur yes 13120 13287 0 0 1.01 zstd | 63 0.0 0.0
+  wilbur/dan yes 822 849 0 0 1.03 zstd | 143 0.0 0.0
+  wilbur/dan/beet yes 57 58 56 0 1.01 zstd | 145 0.1 0.0
+  wilbur/dan/doc yes 92 96 92 0 1.05 zstd | 141 0.0 0.0
+  wilbur/dan/scal yes 673 694 0 0 1.03 zstd | 155 0.0 0.1
+  wilbur/dan/scal/colde yes 9 10 9 0 1.06 zstd | 157 0.0 0.1
+  wilbur/dan/scal/landfill yes 645 666 177 2 1.03 zstd | 155 0.3 0.1
+  wilbur/dan/scal/landfill/games_noDRM yes 61 61 61 0 1.00 zstd | 156 0.0 0.1
+  wilbur/dan/scal/landfill/old_systems yes 107 124 107 0 1.16 zstd | 156 0.0 0.1
+  wilbur/dan/scal/landfill/teslacam yes 299 300 299 0 1.00 zstd | 158 0.0 0.1
+  wilbur/dan/scal/safe yes 18 18 18 0 1.00 zstd | 158 0.0 0.1
+  wilbur/geo-sync yes 2818 2849 0 0 1.01 zstd | 131 0.0 0.0
+  wilbur/geo-sync/user1-safe yes 51 56 0 51 1.10 zstd | 132 0.0 0.0
+  wilbur/geo-sync/public-movie yes 302 305 293 9 1.00 zstd | 133 0.0 0.0
+  wilbur/geo-sync/public-music yes 282 287 242 40 1.01 zstd | 129 0.0 0.0
+  wilbur/geo-sync/public-picture yes 261 263 261 0 1.01 zstd | 131 0.0 0.0
+  wilbur/geo-sync/public-tv yes 933 935 933 0 1.00 zstd | 62 0.1 0.0
+  wilbur/geo-sync/user3 yes 989 1003 970 20 1.01 zstd | 130 19.4 0.0
+  wilbur/mirror_abrums no 7303 7392 0 0 1.01 zstd | 2 0.0 8260.2
+  wilbur/mirror_abrums/COVINGTON no 6378 6439 6365 13 1.00 zstd | 2 12.8 8260.2
+  wilbur/mirror_abrums/DANIEL no 372 375 2 371 1.00 zstd | 2 370.6 8260.2
+  wilbur/mirror_abrums/USER5 no 202 208 202 0 1.03 zstd | 2 0.0 8260.2
+  wilbur/mirror_abrums/USER6 no 351 370 349 1 1.05 zstd | 2 1.4 8260.2
+  wilbur/pub yes 1131 1138 0 0 1.00 zstd | 141 0.0 0.0
+  wilbur/pub/game yes 100 103 99 1 1.03 zstd | 142 0.0 0.0
+  wilbur/pub/movie yes 262 265 262 0 1.01 zstd | 144 0.0 0.0
+  wilbur/pub/music yes 28 28 28 0 1.01 zstd | 142 0.0 0.0
+  wilbur/pub/podcast no 189 190 189 0 1.00 zstd | 103 0.0 0.0
+  wilbur/pub/tv yes 551 552 551 0 1.00 zstd | 146 0.0 0.0
+  wilbur/sys yes 1046 1059 872 48 1.01 zstd | 67 2.4 0.0
+  wilbur/sys/immich yes 54 55 43 11 1.02 zstd | 64 9.0 0.0
+  wilbur/sys/neptune-misc-bulk-to-sort yes 72 78 72 0 1.09 zstd | 59 0.0 0.0
+survey over 45 distinct roots
+  files=941792 dirs=168564 symlinks=907 other=1 entries=1111264 files_per_dir=5.6
+  logical=5.91TB on_disk=5.77TB files_with_disk<size=173511 mtime_in_future=2
+  name_mean=21.8B path_mean=89.1B name_max=180B
+  hardlinked_entries=10 repeat_links=5 repeat_bytes=0.01GB
+  CACHEDIR.TAG dirs=10 files=7021 logical=1.64GB disk=0.66GB
+  errors={'scandir_Permission denied': 847, 'scandir_Too many levels of symbolic links': 61}
+  index: naive_tsv=106MB (95B/entry) per_file_varint=34MB (30.8B/entry) zlib=14MB (13.0B/entry) per_dir_agg=3.1MB zlib=1.6MB (3.31B/file)
+  python survey walk=400s (2780 entries/s)
+  depth: max=26 mode=4 dirs_at_depth>=10=30408
+  entries_per_dir log2 histogram={0: 24922, 1: 60099, 2: 40178, 3: 21995, 4: 11697, 5: 4294, 6: 2417, 7: 1022, 8: 468, 9: 409, 10: 89, 11: 40, 12: 21, 13: 2, 14: 3} largest=[3082, 3114, 3380, 3742, 3775, 4294, 7384, 8663, 9196, 9609]
+  median file size < 2^12 B
+  files >=1MiB: 183659 (20% of files, 99.2% of bytes); files <64KiB: 68% of files, 0.06% of bytes
+  ext by bytes [ext,GB,files]: [['mkv', 1774, 3016], ['mp4', 1346, 19618], ['cr2', 592, 18209], ['<none>', 438, 199004], ['jpg', 390, 161064], ['<rare>', 335, 4095], ['mp3', 203, 30064], ['avi', 133, 845], ['m4v', 126, 392], ['bin', 120, 874], ['m4a', 87, 16508], ['vob', 77, 165]]
+  ext by count [ext,files]: [['<none>', 199004], ['jpg', 161064], ['js', 69863], ['json', 45787], ['f', 34988], ['mp3', 30064], ['class', 21424], ['mp4', 19618], ['cr2', 18209], ['png', 17263], ['m4a', 16508], ['py', 14158]] distinct_after_bucketing=283
+  mtime age bins (first match, files/GB): <1d:17828/69 <7d:2239/46 <30d:3985/149 <365d:54145/728
+  /home/daniel/dan/doc: entries=89192 python_entries_per_s=686 max_depth=12 largest_dir=1067 top3_children[files,GB]=[[2605, 97], [65821, 0], [144, 0]] errors={} cache_dirs=0 cache_files=0 cache_GB=0.00
+  /home/daniel/dan/scal/landfill: entries=52155 python_entries_per_s=1231 max_depth=15 largest_dir=1966 top3_children[files,GB]=[[20318, 149], [8474, 23], [14850, 5]] errors={'scandir_Permission denied': 1} cache_dirs=0 cache_files=0 cache_GB=0.00
+  /home/daniel/dan/scal/landfill/old_systems: entries=365508 python_entries_per_s=2799 max_depth=26 largest_dir=2423 top3_children[files,GB]=[[226788, 92], [58869, 35], [14274, 2]] errors={} cache_dirs=4 cache_files=3209 cache_GB=1.19
+  /persist-home/dotfiles: entries=119478 python_entries_per_s=56517 max_depth=15 largest_dir=2117 top3_children[files,GB]=[[36040, 1], [158, 1], [79820, 1]] errors={} cache_dirs=5 cache_files=3655 cache_GB=0.43
+  /wilbur/geo-sync/user3: entries=227560 python_entries_per_s=60267 max_depth=17 largest_dir=9609 top3_children[files,GB]=[[94708, 659], [56996, 121], [3270, 117]] errors={} cache_dirs=0 cache_files=0 cache_GB=0.00
+  /wilbur/sys/immich: entries=64897 python_entries_per_s=29510 max_depth=4 largest_dir=780 top3_children[files,GB]=[[15935, 36], [20261, 4], [812, 3]] errors={} cache_dirs=0 cache_files=0 cache_GB=0.00
+-- run 1 walks (Rust walker; first = whatever was cached, then collect.py, then warm)
+root: entries files dirs logical_GB disk_GB errors max_entries hardlinked | pass=walk_s ...
+  /backup/timemachine: 4235 4009 226 462 389 0 1636 0 | first8=0.04 warm1=0.07 warm4=0.01 warm16=0.01
+  /home/daniel/dan/beet: 10572 8718 1854 57 56 0 1136 0 | first8=3.79 warm1=0.08 warm4=0.02 warm16=0.01
+  /home/daniel/dan/doc: 89459 73153 16306 98 92 0 1067 0 | first8=28.17 warm1=0.64 warm4=0.13 warm16=0.05
+  /home/daniel/dan/mirror-git: 7698 4870 2828 0 0 0 244 0 | first8=0.53 warm1=0.08 warm4=0.03 warm16=0.01
+  /home/daniel/dan/scal/colde: 43236 34192 9044 9 9 0 478 0 | first8=8.49 warm1=0.29 warm4=0.07 warm16=0.03
+  /home/daniel/dan/scal/landfill: 52155 44440 7715 180 177 1 1966 0 | first8=8.39 warm1=0.29 warm4=0.08 warm16=0.03
+  /home/daniel/dan/scal/landfill/old_systems: 365850 300273 65577 129 107 0 2423 0 | first8=62.20 warm1=2.54 warm4=0.54 warm16=0.21
+    first8: rollup_mean_ms=1.1 clone_max_ms=1.6 seen_so_far 1.0s:1%f/3%b 8.0s:11%f/6%b 15.0s:27%f/26%b 22.0s:39%f/31%b 29.0s:48%f/40%b 36.0s:58%f/47%b 43.0s:69%f/66%b 50.1s:75%f/68%b 57.1s:89%f/86%b
+  /home/daniel/dan/scal/safe: 1252 1207 45 18 18 0 466 0 | first8=0.26 warm1=0.01 warm4=0.00 warm16=0.00
+  /home/daniel/git: 7698 4870 2828 0 0 0 244 0 | first8=0.03 warm1=0.09 warm4=0.03 warm16=0.01
+  /home/daniel/nixcfg: 2174 1681 493 0 0 0 224 0 | first8=0.02 warm1=0.02 warm4=0.01 warm16=0.00
+  /home/daniel/pub/movie: 1048 806 242 265 262 0 130 0 | first8=0.55 warm1=0.01 warm4=0.00 warm16=0.00
+  /home/daniel/pub/music: 4140 3052 1088 28 28 0 624 0 | first8=2.72 warm1=0.04 warm4=0.02 warm16=0.01
+  /home/daniel/pub/tv: 4127 3821 306 553 551 0 159 8 | first8=1.15 warm1=0.02 warm4=0.01 warm16=0.00
+  /persist-home/daniel: 2177 1681 496 0 0 0 224 0 | first8=0.01 warm1=0.02 warm4=0.01 warm16=0.00
+  /persist-home/dotfiles: 119484 118315 1169 2 2 0 2117 0 | first8=0.23 warm1=0.34 warm4=0.08 warm16=0.03
+  /wilbur/dan/beet: 10572 8718 1854 57 56 0 1136 0 | first8=0.03 warm1=0.11 warm4=0.03 warm16=0.01
+  /wilbur/dan/doc: 89459 73153 16306 98 92 0 1067 0 | first8=0.12 warm1=0.64 warm4=0.14 warm16=0.05
+  /wilbur/dan/mirror-git: 7698 4870 2828 0 0 0 244 0 | first8=0.03 warm1=0.11 warm4=0.03 warm16=0.01
+  /wilbur/dan/scal/colde: 43236 34192 9044 9 9 0 478 0 | first8=0.07 warm1=0.32 warm4=0.07 warm16=0.03
+  /wilbur/dan/scal/landfill: 52155 44440 7715 180 177 1 1966 0 | first8=0.06 warm1=0.33 warm4=0.08 warm16=0.03
+  /wilbur/dan/scal/landfill/old_systems: 365850 300273 65577 129 107 0 2423 0 | first8=0.44 warm1=2.51 warm4=0.69 warm16=0.20
+  /wilbur/dan/scal/landfill/teslacam: 11097 10796 301 299 299 0 1249 0 | first8=1.17 warm1=3.42 warm4=0.01 warm16=0.01
+  /wilbur/dan/scal/safe: 1252 1207 45 18 18 0 466 0 | first8=0.93 warm1=0.02 warm4=0.00 warm16=0.00
+  /wilbur/geo-sync/public-movie: 1217 758 459 296 293 0 115 0 | first8=2.20 warm1=1.76 warm4=0.01 warm16=0.01
+  /wilbur/geo-sync/public-music: 48409 38450 9959 244 242 6 1612 0 | first8=30.57 warm1=15.70 warm4=0.09 warm16=0.04
+    first8: rollup_mean_ms=0.2 clone_max_ms=0.3 seen_so_far 1.0s:3%f/3%b 4.0s:17%f/15%b 7.0s:29%f/27%b 10.0s:30%f/27%b 13.0s:43%f/46%b 16.0s:55%f/65%b 19.0s:56%f/65%b 22.0s:63%f/68%b 25.0s:77%f/77%b 28.0s:89%f/89%b 31.0s:100%f/100%b
+  /wilbur/geo-sync/public-picture: 33282 33169 113 261 261 0 3082 0 | first8=0.67 warm1=0.12 warm4=0.03 warm16=0.02
+  /wilbur/geo-sync/public-tv: 3802 2507 1295 950 933 0 235 0 | first8=4.53 warm1=0.09 warm4=0.01 warm16=0.01
+  /wilbur/geo-sync/user3: 227561 210715 16846 975 970 0 9609 0 | first8=15.84 warm1=0.93 warm4=0.23 warm16=0.08
+  /wilbur/pub/movie: 1048 806 242 265 262 0 130 0 | first8=0.81 warm1=0.02 warm4=0.00 warm16=0.00
+  /wilbur/pub/music: 4140 3052 1088 28 28 0 624 0 | first8=0.82 warm1=0.08 warm4=0.01 warm16=0.01
+  /wilbur/pub/tv: 4127 3821 306 553 551 0 159 8 | first8=1.00 warm1=0.06 warm4=0.01 warm16=0.00
+  /wilbur/sys: 4114 3589 525 878 872 0 699 2 | first8=1.78 warm1=0.06 warm4=0.01 warm16=0.00
+  /wilbur/sys/immich: 64897 37028 27869 43 43 0 780 0 | first8=118.22 warm1=1.25 warm4=0.18 warm16=0.21
+    first8: rollup_mean_ms=0.2 clone_max_ms=0.7 seen_so_far 1.0s:5%f/10%b 15.0s:17%f/27%b 29.0s:24%f/28%b 43.0s:31%f/29%b 57.0s:37%f/30%b 71.0s:44%f/31%b 85.0s:50%f/32%b 99.0s:57%f/33%b 113.0s:63%f/34%b
+  start 2026-12-13 21:10:08 cpus=16 arc: size=11116702088 metadata_size=2762864128 arc_meta_used=4842561416
+  end 2026-12-13 21:27:01 arc: size=13290596032 metadata_size=4351296512 arc_meta_used=7231416000
+-- run 2 cold walks (root.sh; ARC size before>after each drop)
+root: entries files dirs logical_GB disk_GB errors max_entries hardlinked | pass=walk_s ...
+  /backup/timemachine: 4235 4009 226 462 389 0 1636 0 | cold1=0.06[arc 0.52>0.52G] cold4=0.02[arc 0.55>0.54G] cold16=0.02[arc 0.55>0.53G]
+  /home/daniel/dan/beet: 10572 8718 1854 57 56 0 1136 0 | cold1=0.14[arc 0.53>0.53G] cold4=0.05[arc 0.55>0.54G] cold16=0.02[arc 0.54>0.54G]
+  /home/daniel/dan/doc: 89459 73153 16306 98 92 0 1067 0 | cold1=1.43[arc 0.54>0.54G] cold4=0.42[arc 0.75>0.53G] cold16=0.16[arc 0.74>0.54G]
+  /home/daniel/dan/mirror-git: 7698 4870 2828 0 0 0 244 0 | cold1=0.15[arc 0.74>0.53G] cold4=0.04[arc 0.55>0.55G] cold16=0.02[arc 0.55>0.55G]
+  /home/daniel/dan/scal/colde: 43236 34192 9044 9 9 0 478 0 | cold1=0.66[arc 0.54>0.54G] cold4=0.18[arc 0.65>0.53G] cold16=0.07[arc 0.61>0.56G]
+  /home/daniel/dan/scal/landfill: 52155 44440 7715 180 177 1 1966 0 | cold1=37.10[arc 0.61>0.61G] cold4=0.22[arc 0.70>0.54G] cold16=0.09[arc 0.68>0.54G]
+    cold1: rollup_mean_ms=0.1 clone_max_ms=0.2 seen_so_far 1.0s:22%f/2%b 5.0s:27%f/3%b 9.0s:32%f/3%b 13.0s:43%f/9%b 17.0s:45%f/12%b 21.0s:48%f/12%b 25.0s:54%f/17%b 29.0s:85%f/42%b 33.0s:89%f/43%b 37.0s:100%f/100%b
+  /home/daniel/dan/scal/landfill/old_systems: 365850 300273 65577 129 107 0 2423 0 | cold1=337.05[arc 0.54>0.54G] cold4=114.53[arc 1.56>0.37G] cold16=39.44[arc 1.36>0.37G]
+    cold1: rollup_mean_ms=0.9 clone_max_ms=2.0 seen_so_far 1.0s:0%f/2%b 43.0s:14%f/23%b 85.0s:26%f/28%b 127.1s:46%f/50%b 169.1s:58%f/55%b 211.2s:67%f/57%b 253.2s:78%f/73%b 295.3s:84%f/77%b 337.4s:100%f/100%b
+    cold4: rollup_mean_ms=1.0 clone_max_ms=2.1 seen_so_far 1.0s:0%f/3%b 15.0s:14%f/8%b 29.0s:36%f/29%b 43.0s:46%f/34%b 57.0s:58%f/44%b 71.1s:64%f/50%b 85.1s:67%f/52%b 99.1s:84%f/91%b 113.1s:98%f/100%b
+    cold16: rollup_mean_ms=1.1 clone_max_ms=1.6 seen_so_far 1.0s:2%f/14%b 6.0s:12%f/18%b 11.0s:30%f/40%b 16.0s:42%f/42%b 21.0s:52%f/64%b 26.0s:69%f/75%b 31.0s:80%f/90%b 36.0s:89%f/98%b
+  /home/daniel/dan/scal/safe: 1252 1207 45 18 18 0 466 0 | cold1=1.46[arc 1.34>0.37G] cold4=0.01[arc 0.37>0.37G] cold16=0.01[arc 0.37>0.37G]
+  /home/daniel/git: 7698 4870 2828 0 0 0 244 0 | cold1=0.35[arc 0.37>0.37G] cold4=0.04[arc 0.39>0.38G] cold16=0.02[arc 0.38>0.38G]
+  /home/daniel/nixcfg: 2174 1681 493 0 0 0 224 0 | cold1=0.10[arc 0.38>0.38G] cold4=0.01[arc 0.39>0.39G] cold16=0.01[arc 0.39>0.39G]
+  /home/daniel/pub/movie: 1048 806 242 265 262 0 130 0 | cold1=3.47[arc 0.39>0.39G] cold4=0.01[arc 0.39>0.39G] cold16=0.00[arc 0.39>0.39G]
+  /home/daniel/pub/music: 4140 3052 1088 28 28 0 624 0 | cold1=11.81[arc 0.39>0.39G] cold4=0.04[arc 0.40>0.40G] cold16=0.01[arc 0.40>0.40G]
+  /home/daniel/pub/tv: 4127 3821 306 553 551 0 159 8 | cold1=6.36[arc 0.40>0.40G] cold4=0.01[arc 0.41>0.40G] cold16=0.01[arc 0.40>0.40G]
+  /persist-home/daniel: 2177 1681 496 0 0 0 224 0 | cold1=0.05[arc 0.40>0.40G] cold4=0.02[arc 0.41>0.41G] cold16=0.01[arc 0.41>0.41G]
+  /persist-home/dotfiles: 119484 118315 1169 2 2 0 2117 0 | cold1=1.76[arc 0.41>0.41G] cold4=0.41[arc 0.87>0.45G] cold16=0.16[arc 0.84>0.45G]
+  /wilbur/dan/beet: 10572 8718 1854 57 56 0 1136 0 | cold1=22.16[arc 0.45>0.45G] cold4=0.05[arc 0.46>0.46G] cold16=0.03[arc 0.46>0.46G]
+  /wilbur/dan/doc: 89459 73153 16306 98 92 0 1067 0 | cold1=175.76[arc 0.46>0.46G] cold4=0.40[arc 0.78>0.56G] cold16=0.16[arc 0.77>0.56G]
+    cold1: rollup_mean_ms=0.2 clone_max_ms=0.4 seen_so_far 1.0s:0%f/0%b 23.0s:2%f/0%b 45.0s:17%f/0%b 67.0s:29%f/0%b 89.0s:31%f/0%b 111.0s:32%f/0%b 133.0s:34%f/0%b 155.0s:69%f/0%b
+  /wilbur/dan/mirror-git: 7698 4870 2828 0 0 0 244 0 | cold1=21.74[arc 0.77>0.56G] cold4=0.04[arc 0.59>0.58G] cold16=0.02[arc 0.58>0.58G]
+  /wilbur/dan/scal/colde: 43236 34192 9044 9 9 0 478 0 | cold1=48.87[arc 0.58>0.58G] cold4=0.18[arc 0.70>0.58G] cold16=0.07[arc 0.66>0.61G]
+    cold1: rollup_mean_ms=0.1 clone_max_ms=0.3 seen_so_far 1.0s:1%f/0%b 7.0s:17%f/10%b 13.0s:37%f/25%b 19.0s:44%f/25%b 25.0s:56%f/57%b 31.0s:71%f/78%b 37.0s:79%f/85%b 43.0s:88%f/96%b 49.0s:100%f/100%b
+  /wilbur/dan/scal/landfill: 52155 44440 7715 180 177 1 1966 0 | cold1=52.42[arc 0.65>0.65G] cold4=0.22[arc 0.77>0.60G] cold16=0.08[arc 0.74>0.60G]
+    cold1: rollup_mean_ms=0.1 clone_max_ms=0.3 seen_so_far 1.0s:0%f/1%b 7.0s:9%f/2%b 13.0s:19%f/2%b 19.0s:26%f/3%b 25.0s:34%f/6%b 31.0s:44%f/11%b 37.0s:48%f/12%b 43.0s:84%f/41%b 49.0s:90%f/56%b
+  /wilbur/dan/scal/landfill/old_systems: 365850 300273 65577 129 107 0 2423 0 | cold1=327.84[arc 0.60>0.60G] cold4=108.45[arc 1.71>0.38G] cold16=43.61[arc 1.32>0.38G]
+    cold1: rollup_mean_ms=0.9 clone_max_ms=1.9 seen_so_far 1.0s:0%f/2%b 42.0s:15%f/26%b 83.0s:27%f/29%b 124.1s:46%f/50%b 165.1s:58%f/55%b 206.2s:67%f/57%b 247.2s:78%f/73%b 288.3s:84%f/77%b
+    cold4: rollup_mean_ms=0.9 clone_max_ms=1.6 seen_so_far 1.0s:1%f/2%b 14.0s:4%f/10%b 27.0s:14%f/18%b 40.0s:26%f/39%b 53.0s:39%f/45%b 66.0s:54%f/66%b 79.1s:69%f/71%b 92.1s:81%f/74%b 105.1s:95%f/95%b
+    cold16: rollup_mean_ms=1.0 clone_max_ms=1.6 seen_so_far 1.0s:3%f/18%b 6.0s:17%f/25%b 11.0s:21%f/26%b 16.0s:37%f/46%b 21.0s:48%f/50%b 26.0s:62%f/61%b 31.0s:69%f/69%b 36.0s:78%f/90%b 41.0s:91%f/99%b
+  /wilbur/dan/scal/landfill/teslacam: 11097 10796 301 299 299 0 1249 0 | cold1=5.43[arc 1.33>0.37G] cold4=0.03[arc 0.40>0.38G] cold16=0.02[arc 0.39>0.38G]
+  /wilbur/dan/scal/safe: 1252 1207 45 18 18 0 466 0 | cold1=1.81[arc 0.38>0.38G] cold4=0.01[arc 0.39>0.38G] cold16=0.01[arc 0.38>0.38G]
+  /wilbur/geo-sync/public-movie: 1217 758 459 296 293 0 115 0 | cold1=5.80[arc 0.38>0.38G] cold4=0.01[arc 0.39>0.39G] cold16=0.01[arc 0.39>0.39G]
+  /wilbur/geo-sync/public-music: 48409 38450 9959 244 242 6 1612 0 | cold1=188.34[arc 0.39>0.39G] cold4=52.82[arc 3.20>1.00G] cold16=0.12[arc 0.91>0.61G]
+    cold1: rollup_mean_ms=0.1 clone_max_ms=0.3 seen_so_far 1.0s:0%f/0%b 24.0s:12%f/11%b 47.0s:29%f/28%b 70.0s:38%f/41%b 93.0s:60%f/67%b 116.0s:69%f/72%b 139.0s:70%f/72%b 162.0s:79%f/79%b 185.0s:98%f/98%b
+    cold4: rollup_mean_ms=0.2 clone_max_ms=0.3 seen_so_far 1.0s:2%f/2%b 7.0s:11%f/10%b 13.0s:19%f/17%b 19.0s:20%f/17%b 25.0s:42%f/44%b 31.0s:54%f/64%b 37.0s:56%f/64%b 43.0s:72%f/74%b 49.0s:89%f/89%b
+  /wilbur/geo-sync/public-picture: 33282 33169 113 261 261 0 3082 0 | cold1=1.84[arc 0.75>0.62G] cold4=0.11[arc 0.68>0.61G] cold16=0.06[arc 0.65>0.61G]
+  /wilbur/geo-sync/public-tv: 3802 2507 1295 950 933 0 235 0 | cold1=19.92[arc 0.65>0.61G] cold4=0.03[arc 0.66>0.61G] cold16=0.01[arc 0.64>0.64G]
+  /wilbur/geo-sync/user3: 227561 210715 16846 975 970 0 9609 0 | cold1=81.07[arc 0.64>0.64G] cold4=17.97[arc 1.16>0.57G] cold16=0.33[arc 1.09>0.55G]
+    cold1: rollup_mean_ms=0.2 clone_max_ms=0.5 seen_so_far 1.0s:1%f/3%b 11.0s:28%f/26%b 21.0s:51%f/86%b 31.0s:64%f/97%b 41.0s:77%f/98%b 51.0s:82%f/100%b 61.0s:88%f/100%b 71.0s:94%f/100%b 81.0s:100%f/100%b
+  /wilbur/pub/movie: 1048 806 242 265 262 0 130 0 | cold1=4.15[arc 0.52>0.52G] cold4=0.01[arc 0.52>0.52G] cold16=0.00[arc 0.52>0.52G]
+  /wilbur/pub/music: 4140 3052 1088 28 28 0 624 0 | cold1=13.47[arc 0.52>0.52G] cold4=0.02[arc 0.54>0.54G] cold16=0.02[arc 0.54>0.54G]
+  /wilbur/pub/tv: 4127 3821 306 553 551 0 159 8 | cold1=6.48[arc 0.54>0.54G] cold4=0.02[arc 0.55>0.55G] cold16=0.01[arc 0.55>0.55G]
+  /wilbur/sys: 4114 3589 525 878 872 0 699 2 | cold1=6.09[arc 0.55>0.54G] cold4=0.02[arc 0.55>0.55G] cold16=0.01[arc 0.55>0.55G]
+  /wilbur/sys/immich: 64897 37028 27869 43 43 0 780 0 | cold1=471.85[arc 0.55>0.55G] cold4=0.48[arc 0.86>0.76G] cold16=0.24[arc 0.88>0.76G]
+    cold1: rollup_mean_ms=0.3 clone_max_ms=0.8 seen_so_far 1.0s:0%f/0%b 60.0s:7%f/8%b 119.0s:14%f/9%b 178.1s:22%f/10%b 237.1s:30%f/11%b 296.1s:37%f/12%b 355.1s:44%f/13%b 414.1s:51%f/14%b
+
+######## milton
+cpus=20 kernel=6.18.66 python=3.14.10
+MemTotal: 32626932 kB
+zpool milton size=7989G alloc=2822G
+zfs list filesystems: 34 in 0.253s
+zfs list snapshots: 3440 in 6.234s; sum of per-snapshot used=28G
+findmnt entries: 2697
+datasets >= 5G (GB): name mounted used logicalused referenced usedbysnapshots compressratio compression | snapshots sum_snap_used newest_age_h
+  milton no 2822 2889 0 0 1.02 zstd | 0 0.0 0.0
+  milton/backup-wilbur no 2821 2889 0 0 1.02 zstd | 0 0.0 0.0
+  milton/backup-wilbur/rpool no 37 59 0 0 1.80 zstd | 0 0.0 0.0
+  milton/backup-wilbur/rpool/var no 34 55 0 0 1.79 zstd | 0 0.0 0.0
+  milton/backup-wilbur/rpool/var/lib no 34 55 0 0 1.79 zstd | 67 0.0 29.1
+  milton/backup-wilbur/rpool/var/lib/kopia no 33 51 14 19 1.77 zstd | 69 5.5 30.4
+  milton/backup-wilbur/wilbur no 2784 2830 0 0 1.01 zstd | 0 0.0 0.0
+  milton/backup-wilbur/wilbur/dan yes 413 425 0 0 1.03 zstd | 146 0.0 30.8
+  milton/backup-wilbur/wilbur/dan/beet yes 56 58 56 0 1.02 zstd | 150 0.1 29.1
+  milton/backup-wilbur/wilbur/dan/doc yes 91 96 91 0 1.06 zstd | 147 0.0 31.4
+  milton/backup-wilbur/wilbur/dan/scal yes 265 271 0 0 1.02 zstd | 154 0.0 28.9
+  milton/backup-wilbur/wilbur/dan/scal/colde yes 9 10 9 0 1.07 zstd | 157 0.0 28.9
+  milton/backup-wilbur/wilbur/dan/scal/landfill yes 238 243 175 1 1.02 zstd | 134 0.1 28.8
+  milton/backup-wilbur/wilbur/dan/scal/landfill/games_noDRM yes 61 61 61 0 1.00 zstd | 139 0.0 28.6
+  milton/backup-wilbur/wilbur/dan/scal/safe yes 18 18 18 0 1.01 zstd | 158 0.0 29.1
+  milton/backup-wilbur/wilbur/geo-sync no 1243 1267 0 0 1.02 zstd | 0 0.0 0.0
+  milton/backup-wilbur/wilbur/geo-sync/public-picture no 259 263 259 0 1.01 zstd | 136 0.0 30.6
+  milton/backup-wilbur/wilbur/geo-sync/user3 no 983 1003 964 20 1.02 zstd | 139 19.4 29.4
+  milton/backup-wilbur/wilbur/pub yes 1128 1138 0 0 1.00 zstd | 147 0.0 29.4
+  milton/backup-wilbur/wilbur/pub/game yes 99 103 98 1 1.04 zstd | 151 0.0 30.4
+  milton/backup-wilbur/wilbur/pub/movie yes 262 265 262 0 1.01 zstd | 149 0.0 29.6
+  milton/backup-wilbur/wilbur/pub/music yes 28 28 27 0 1.01 zstd | 150 0.0 29.3
+  milton/backup-wilbur/wilbur/pub/podcast yes 189 190 189 0 1.00 zstd | 105 0.0 30.1
+  milton/backup-wilbur/wilbur/pub/tv yes 551 552 551 0 1.00 zstd | 149 0.0 28.9
+survey over 20 distinct roots, excluding /persist-home
+  files=686454 dirs=178880 symlinks=2873 other=19 entries=868226 files_per_dir=3.8
+  logical=1.86TB on_disk=1.83TB files_with_disk<size=33703 mtime_in_future=0
+  name_mean=32.2B path_mean=108.3B name_max=180B
+  hardlinked_entries=406369 repeat_links=80266 repeat_bytes=18.50GB
+  CACHEDIR.TAG dirs=4 files=10522 logical=1.06GB disk=1.08GB
+  errors={'scandir_Permission denied': 1}
+  index: naive_tsv=89MB (102B/entry) per_file_varint=35MB (40.4B/entry) zlib=10MB (11.4B/entry) per_dir_agg=7.9MB zlib=2.3MB (11.50B/file)
+  python survey walk=39s (22205 entries/s)
+  depth: max=18 mode=3 dirs_at_depth>=10=10150
+  entries_per_dir log2 histogram={0: 29851, 1: 80345, 2: 39878, 3: 16010, 4: 7168, 5: 2999, 6: 1324, 7: 682, 8: 406, 9: 124, 10: 45, 11: 24, 12: 10, 13: 8, 14: 3, 15: 1, 16: 1} largest=[4965, 5849, 6529, 6650, 7045, 8246, 10866, 11976, 32622, 45720]
+  median file size < 2^12 B
+  files >=1MiB: 46978 (7% of files, 98.4% of bytes); files <64KiB: 80% of files, 0.21% of bytes
+  ext by bytes [ext,GB,files]: [['mkv', 423, 958], ['mp4', 393, 2921], ['mp3', 245, 11153], ['bin', 190, 1278], ['m4v', 90, 286], ['f', 64, 2759], ['zip', 54, 670], ['<rare>', 53, 2766], ['dll', 49, 68331], ['iso', 39, 58], ['mts', 35, 438], ['flac', 30, 1180]]
+  ext by count [ext,files]: [['<none>', 88396], ['dll', 68331], ['html', 49967], ['manifest', 49187], ['js', 47086], ['png', 44679], ['svg', 21068], ['json', 20687], ['mui', 18856], ['cat', 18573], ['jpg', 13700], ['mp3', 11153]] distinct_after_bucketing=228
+  mtime age bins (first match, files/GB): <1d:0/0 <7d:565/1 <30d:540/9 <365d:168683/101
+  /win-ntfs: entries=636050 python_entries_per_s=17037 max_depth=18 largest_dir=45720 top3_children[files,GB]=[[106064, 150], [232479, 62], [31153, 21]] errors={} cache_dirs=4 cache_files=10522 cache_GB=1.06
+  /home/daniel/backup-wilbur/dan/doc: entries=89195 python_entries_per_s=110310 max_depth=12 largest_dir=1067 top3_children[files,GB]=[[2605, 97], [65821, 0], [144, 0]] errors={} cache_dirs=0 cache_files=0 cache_GB=0.00
+  /home/daniel/backup-wilbur/dan/scal/landfill: entries=52160 python_entries_per_s=136283 max_depth=15 largest_dir=1966 top3_children[files,GB]=[[20318, 149], [8474, 23], [14850, 5]] errors={'scandir_Permission denied': 1} cache_dirs=0 cache_files=0 cache_GB=0.00
+-- run 1 walks (Rust walker; first = whatever was cached, then collect.py, then warm)
+root: entries files dirs logical_GB disk_GB errors max_entries hardlinked | pass=walk_s ...
+  /persist-home: 6774605 6072203 702402 7169 301 2 60006 117054 | first8=5.28 warm1=7.70 warm4=2.13 warm16=0.79
+  /win-ntfs: 558162 422877 135285 281 273 0 45720 406361 | first8=12.05 warm1=20.58 warm4=11.60 warm16=15.42
+  /home/daniel/backup-wilbur/dan/beet: 10575 8718 1857 57 56 0 1136 0 | first8=3.94 warm1=0.05 warm4=0.01 warm16=0.00
+  /home/daniel/backup-wilbur/dan/doc: 89462 73153 16309 98 91 0 1067 0 | first8=9.04 warm1=0.37 warm4=0.12 warm16=0.13
+  /home/daniel/backup-wilbur/dan/git: 13281 9204 4077 0 0 0 258 0 | first8=4.80 warm1=0.04 warm4=0.01 warm16=0.01
+  /home/daniel/backup-wilbur/dan/mirror-git: 7480 4717 2763 0 0 0 242 0 | first8=4.51 warm1=0.04 warm4=0.02 warm16=0.00
+  /home/daniel/backup-wilbur/dan/scal/colde: 43239 34192 9047 9 9 0 478 0 | first8=4.70 warm1=0.11 warm4=0.04 warm16=0.04
+  /home/daniel/backup-wilbur/dan/scal/landfill: 52160 44440 7720 180 175 1 1966 0 | first8=8.39 warm1=0.12 warm4=0.03 warm16=0.01
+  /home/daniel/backup-wilbur/dan/scal/safe: 1255 1207 48 18 18 0 466 0 | first8=1.01 warm1=0.00 warm4=0.00 warm16=0.00
+  /home/daniel/backup-wilbur/pub/movie: 1051 806 245 265 262 0 149 0 | first8=1.16 warm1=0.02 warm4=0.01 warm16=0.00
+  /home/daniel/backup-wilbur/pub/music: 4143 3052 1091 28 27 0 624 0 | first8=4.43 warm1=0.02 warm4=0.00 warm16=0.01
+  /home/daniel/backup-wilbur/pub/podcast: 2235 2216 19 189 189 0 708 0 | first8=0.70 warm1=0.01 warm4=0.00 warm16=0.00
+  /home/daniel/backup-wilbur/pub/tv: 4130 3821 309 553 551 0 159 8 | first8=1.64 warm1=0.01 warm4=0.01 warm16=0.01
+  start 2026-12-13 18:26:45 cpus=20 arc: size=840380208 metadata_size=191786496 arc_meta_used=252396336
+  end 2026-12-13 18:31:48 arc: size=3495414536 metadata_size=2453744128 arc_meta_used=2912278280
+-- run 2 cold walks (root.sh; ARC size before>after each drop)
+root: entries files dirs logical_GB disk_GB errors max_entries hardlinked | pass=walk_s ...
+  /persist-home: 6774608 6072206 702402 7169 301 2 60006 117054 | cold1=73.94[arc 2.02>2.02G] cold4=18.29[arc 2.02>2.02G] cold16=5.87[arc 2.02>2.02G]
+    cold1: rollup_mean_ms=5.5 clone_max_ms=19.3 seen_so_far 1.0s:3%f/0%b 10.0s:11%f/1%b 19.0s:17%f/5%b 28.1s:30%f/20%b 37.1s:43%f/35%b 46.2s:57%f/51%b 55.2s:71%f/68%b 64.3s:85%f/84%b 73.4s:100%f/100%b
+  /win-ntfs: 558162 422877 135285 281 273 0 45720 406361 | cold1=34.34[arc 2.02>2.02G] cold4=28.27[arc 2.02>2.02G] cold16=31.33[arc 2.02>2.02G]
+    cold1: rollup_mean_ms=1.0 clone_max_ms=1.5 seen_so_far 1.0s:0%f/6%b 5.0s:5%f/8%b 9.0s:13%f/12%b 13.0s:14%f/12%b 17.0s:29%f/13%b 21.0s:36%f/18%b 25.0s:50%f/76%b 29.0s:73%f/87%b 33.0s:92%f/92%b
+    cold16: rollup_mean_ms=0.4 clone_max_ms=1.0 seen_so_far 1.0s:1%f/16%b 5.0s:7%f/68%b 9.0s:14%f/73%b 13.0s:31%f/79%b 17.0s:53%f/84%b 21.0s:70%f/88%b 25.0s:77%f/92%b 29.0s:81%f/93%b
+  /home/daniel/backup-wilbur/dan/beet: 10575 8718 1857 57 56 0 1136 0 | cold1=10.24[arc 2.02>2.02G] cold4=0.23[arc 2.07>2.02G] cold16=0.01[arc 2.03>2.03G]
+  /home/daniel/backup-wilbur/dan/doc: 89462 73153 16309 98 91 0 1067 0 | cold1=24.29[arc 2.03>2.03G] cold4=3.91[arc 2.35>2.02G] cold16=7.57[arc 2.31>2.01G]
+  /home/daniel/backup-wilbur/dan/git: 13281 9204 4077 0 0 0 258 0 | cold1=5.83[arc 2.35>2.03G] cold4=0.07[arc 2.08>2.05G] cold16=0.02[arc 2.05>2.05G]
+  /home/daniel/backup-wilbur/dan/mirror-git: 7480 4717 2763 0 0 0 242 0 | cold1=5.70[arc 2.05>2.05G] cold4=0.04[arc 2.08>2.05G] cold16=0.01[arc 2.05>2.05G]
+  /home/daniel/backup-wilbur/dan/scal/colde: 43239 34192 9047 9 9 0 478 0 | cold1=12.83[arc 2.04>2.04G] cold4=0.27[arc 2.17>2.02G] cold16=3.51[arc 2.10>2.01G]
+  /home/daniel/backup-wilbur/dan/scal/landfill: 52160 44440 7720 180 175 1 1966 0 | cold1=19.53[arc 2.09>2.09G] cold4=0.59[arc 2.22>2.01G] cold16=4.58[arc 2.16>2.00G]
+  /home/daniel/backup-wilbur/dan/scal/safe: 1255 1207 48 18 18 0 466 0 | cold1=0.64[arc 2.00>2.00G] cold4=0.00[arc 2.01>2.00G] cold16=0.00[arc 2.00>2.00G]
+  /home/daniel/backup-wilbur/pub/movie: 1051 806 245 265 262 0 149 0 | cold1=1.93[arc 2.01>2.01G] cold4=0.01[arc 2.01>2.01G] cold16=0.00[arc 2.01>2.01G]
+  /home/daniel/backup-wilbur/pub/music: 4143 3052 1091 28 27 0 624 0 | cold1=3.57[arc 2.01>2.01G] cold4=0.02[arc 2.04>2.03G] cold16=0.01[arc 2.03>2.03G]
+  /home/daniel/backup-wilbur/pub/podcast: 2235 2216 19 189 189 0 708 0 | cold1=0.59[arc 2.03>2.03G] cold4=0.00[arc 2.03>2.03G] cold16=0.01[arc 2.03>2.03G]
+  /home/daniel/backup-wilbur/pub/tv: 4130 3821 309 553 551 0 159 8 | cold1=2.06[arc 2.03>2.03G] cold4=0.01[arc 2.05>2.04G] cold16=0.00[arc 2.04>2.04G]
+
+######## zfs diff, all hosts (root.sh)
+  changes: milton/backup-wilbur/wilbur/dan/mirror-git two-newest gap_s=4200 elapsed_ms=1784 counts=16 + F 1 - F 17 M /
+  == diff rpool/persist-home/daniel[/home/daniel/nixcfg]: fewer than 2 snapshots
+  changes: rpool/var/lib/immich two-newest gap_s=570 elapsed_ms=56 counts=3 + F 3 - F 1 M /
+  changes: rpool/var/lib/immich newest-vs-live gap_s=57 elapsed_ms=72 counts=3 + F 3 - F 1 M /
+  changes: rpool/var/lib/kopia two-newest gap_s=594 elapsed_ms=573 counts=3 + F 3 - F 1 M / 6 M F
+  changes: rpool/persist-home/syncthing two-newest gap_s=590 elapsed_ms=355 counts=2 + F 2 - F 4 M / 11 M F 2 R F
+  changes: rpool/var/lib/immich two-newest gap_s=570 elapsed_ms=59 counts=3 + F 3 - F 1 M /
+  changes: rpool/var/lib/immich newest-vs-live gap_s=59 elapsed_ms=82 counts=3 + F 3 - F 1 M /
+  changes: rpool/var/lib/kopia two-newest gap_s=594 elapsed_ms=497 counts=3 + F 3 - F 1 M / 6 M F
+  changes: rpool/var/lib/kopia newest-vs-live gap_s=36 elapsed_ms=207 counts=1 M F
+  two-newest: n=100 elapsed_ms median=18 max=1784 gap_s median=609 max=7201
+  newest-vs-live: n=100 elapsed_ms median=3395 max=6200 gap_s median=99 max=22731001
