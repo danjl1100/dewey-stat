@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onboarding sketches</title>
+<link rel="stylesheet" href="lib/style.css">
+<script src="data.js"></script>
+<script src="lib/model.js"></script>
+<script src="lib/ui.js"></script>
+<style>
+  .dtree { font-size: 12.5px; }
+  .dtree .lvl { display: grid; grid-template-columns: 22px 1fr 110px 90px; gap: 6px; align-items: center; padding: 3px 4px; border-bottom: 1px solid #ffffff08; }
+  .dtree .lvl.dim { opacity: .45; }
+  .dtree .alias { color: var(--muted); font-size: 11.5px; padding-left: 4px; }
+  .why { font-size: 11.5px; white-space: normal; }
+  #o1 table.grid td:last-child { white-space: normal; }
+  .steps { display: flex; gap: 0; margin-bottom: 10px; }
+  .steps div { flex: 1; text-align: center; font-size: 12px; padding: 4px; border-bottom: 3px solid var(--line); color: var(--muted); }
+  .steps div.on { border-color: var(--accent); color: var(--text); }
+  .steps div.done { border-color: var(--good); }
+  .term { background: #07090c; border: 1px solid var(--line); border-radius: 6px; padding: 10px; font: 12px/1.5 var(--mono); white-space: pre; overflow: auto; color: #c9d1d9; max-height: 380px; }
+  .term .c { color: #7ee787; } .term .d { color: var(--muted); } .term .w { color: var(--warn); }
+  .gutter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 30%); font: 12px/1.5 var(--mono); background: #0c0e13; border: 1px solid var(--line); border-radius: 6px; overflow: auto; }
+  .gutter > div { padding: 0 8px; white-space: pre; }
+  .gutter .g { border-left: 1px solid var(--line); color: var(--muted); }
+  .dsbar { display: grid; grid-template-columns: 170px 1fr 160px; gap: 8px; align-items: center; font-size: 12px; padding: 2px 0; }
+  .dsbar .track { height: 12px; background: #ffffff10; border-radius: 3px; overflow: hidden; display: flex; }
+  .dsbar .track i { display: block; height: 100%; }
+  input[type=checkbox] { accent-color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Onboarding and first scan (SC1, SC2, SC6, G5, G6, MP5, MP6, UI6)</h1>
+<p class="lead">From "what's on this host" to the first browsable totals. Requirements: the admin's inputs are TOML they keep in git (G6), so the tool <b>suggests</b> config rather than owning it.
+The detected host has a ZFS pool <code>tank</code> (with one unmounted and one root-only dataset), an ext4 root with <code>/nix/store</code>, a bind mount of <code>tank/home/alice</code> at <code>/home/alice</code>, virtual filesystems and a USB stick.</p>
+
+<h2><span class="q">O1</span>Detected filesystems: choosing what to scan</h2>
+<div class="variants" id="o1"></div>
+
+<h2><span class="q">O2</span>Handing the config to the admin (G6) and checking it (MP5, MP6)</h2>
+<div class="variants" id="o2"></div>
+<div class="variants wide" id="o2w" style="margin-top:16px"></div>
+
+<h2><span class="q">O3</span>First scan progress (SC6, UI6, G5)</h2>
+<p class="note">Totals per dataset come from <code>zfs list</code> in under 0.3 s; the walk then fills in (05: minutes to tens of minutes cold on HDD). One slider drives all three variants.</p>
+<div class="toggles" style="align-items:center;margin:8px 0">scan progress <input id="scanT" type="range" min="2" max="100" value="30" style="width:320px"> <span class="mono" id="scanTl">30%</span></div>
+<div class="variants" id="o3"></div>
+</main>
+<script>
+UI.siteHeader("onboarding.html");
+const $ = (id) => document.getElementById(id);
+const D = M.D;
+const ds = (name) => M.datasets.find((d) => d.name === name);
+
+// verdicts for each detected mount: suggestion + reason
+function verdict(m) {
+  if (["proc", "sysfs", "tmpfs"].includes(m.fstype)) return { sel: false, tag: "skip", why: "virtual filesystem" };
+  if (m.target === "/nix/store") return { sel: false, tag: "exclude", why: "rebuildable (nix store); SC2" };
+  if (m.note.startsWith("bind of")) return { sel: false, tag: "alias", why: `same dataset as ${m.note.slice(8)}; counted once` };
+  if (m.note === "removable") return { sel: false, tag: "ask", why: "removable; only while plugged in" };
+  if (m.note === "root-only") return { sel: true, tag: "partial", why: "not readable as this user; size from df" };
+  if (m.target === "/tank/svc/kopia") return { sel: true, tag: "partial", why: "unreadable (service owner); size from zfs list" };
+  return { sel: true, tag: "scan", why: "" };
+}
+const TAGC = { scan: "var(--good)", partial: "var(--warn)", skip: "#5c6677", exclude: "#c08a4a", alias: "#9aa3b5", ask: "#4aa3ff" };
+const tag = (t) => `<span class="chip" style="background:${TAGC[t]}">${t}</span>`;
+const sizeOf = (m) => { const d = M.datasets.find((x) => x.mount === m.target); return d ? d.referenced : m.used; };
+
+// ---------------------------------------------------------------- O1-A flat table
+{
+  const el = UI.variant($("o1"), "O1-A", "Flat mount table with suggestions", "Every mount from the mount table, pre-ticked by rule, with the reason shown. Sizes from <code>zfs list</code> / <code>df</code>.",
+    ["transparent: nothing hidden", "reasons teach the rules"], ["long on real hosts (milton had 2,697 mount entries)", "datasets and binds look like peers"]);
+  el.innerHTML = `<div class="scroll" style="max-height:420px"><table class="grid"><tr><th></th><th>mount</th><th>source</th><th>type</th><th>used</th><th>suggestion</th></tr>
+    ${D.mounts.map((m) => { const v = verdict(m); return `<tr><td><input type="checkbox" ${v.sel ? "checked" : ""}></td><td class="mono">${esc(m.target)}</td><td class="mono muted">${esc(m.source)}</td><td>${m.fstype}</td><td class="n">${sizeOf(m) ? M.fmtBytes(sizeOf(m)) : "–"}</td><td>${tag(v.tag)} <span class="why muted">${esc(v.why)}</span></td></tr>`; }).join("")}
+    <tr><td><input type="checkbox" disabled></td><td class="mono muted">(not mounted)</td><td class="mono muted">tank/cold-mirror</td><td>zfs</td><td class="n">${M.fmtBytes(ds("tank/cold-mirror").referenced)}</td><td>${tag("partial")} <span class="why muted">unmounted dataset: size only, can't be walked</span></td></tr>
+  </table></div>`;
+}
+
+// ---------------------------------------------------------------- O1-B device tree
+{
+  const el = UI.variant($("o1"), "O1-B", "Grouped by device / pool", "Storage grouped as devices → pools → datasets, with bind mounts shown as <b>aliases</b> under the dataset they point to. Virtual filesystems are collapsed into one line.",
+    ["matches how the admin thinks about storage (by pool)", "binds can't be double counted", "unmounted datasets still visible"], ["mount paths are secondary", "grouping rules needed per fs kind"]);
+  const max = Math.max(...M.datasets.map((d) => d.referenced));
+  const row = (indent, check, label, size, extra = "", dim = false) => `<div class="lvl ${dim ? "dim" : ""}"><input type="checkbox" ${check ? "checked" : ""} ${check == null ? "disabled" : ""}><div style="padding-left:${indent * 16}px">${label}${extra}</div>
+    <div class="bar"><i style="width:${(100 * size / max).toFixed(1)}%;background:var(--accent)"></i></div><div class="n mono muted" style="text-align:right">${size ? M.fmtBytes(size) : ""}</div></div>`;
+  const tankDs = M.datasets.filter((d) => d.kind === "zfs" && d.name !== "tank");
+  const poolUsed = tankDs.reduce((a, d) => a + d.referenced, 0);
+  el.innerHTML = `<div class="dtree">
+    ${row(0, true, "<b>pool tank</b> <span class='muted'>· 20 TB · 4 disks raidz2</span>", poolUsed)}
+    ${tankDs.map((d) => row(1, d.mounted, `<span class="mono">${esc(d.name)}</span> <span class="muted mono">${esc(d.mount)}</span>`, d.referenced,
+      (d.name === "tank/home/alice" ? `<div class="alias">↳ alias <span class="mono">/home/alice</span> (bind) — counted once</div>` : "")
+      + (!d.mounted ? ` ${tag("partial")} <span class="why muted">not mounted</span>` : "") + (d.name === "tank/svc/kopia" ? ` ${tag("partial")} <span class="why muted">unreadable</span>` : ""), !d.mounted)).join("")}
+    ${row(0, true, "<b>nvme0n1</b> <span class='muted'>· 512 GB NVMe</span>", 212 * 2 ** 30)}
+    ${row(1, true, '<span class="mono">p2 ext4</span> <span class="muted mono">/</span>', 212 * 2 ** 30, `<div class="alias">↳ exclude <span class="mono">/nix/store</span> (rebuildable)</div>`)}
+    ${row(1, true, '<span class="mono">p1 vfat</span> <span class="muted mono">/boot</span>', 310 * 2 ** 20, ` ${tag("partial")} <span class="why muted">root-only</span>`)}
+    ${row(0, false, "<b>sdc</b> <span class='muted'>· USB SanDisk 128 GB</span>", 41 * 2 ** 30, ` ${tag("ask")} <span class="why muted">removable</span>`)}
+    <div class="lvl dim"><input type="checkbox" disabled><div class="muted">4 virtual filesystems (proc, sysfs, 2× tmpfs)</div><div></div><div></div></div>
+  </div>`;
+}
+
+// ---------------------------------------------------------------- O1-C wizard
+{
+  const el = UI.variant($("o1"), "O1-C", "Step-by-step wizard", "Linear steps; each makes one decision. Shown on step 3 of 5. Steps 2–3 reuse O1-B's grouped list.",
+    ["guided first run", "each step explains one rule (excludes, caches, replications)"], ["slow for an admin who knows what they want", "re-running it for config changes is awkward when config lives in git anyway"]);
+  el.innerHTML = `<div class="steps"><div class="done">1 detect</div><div class="done">2 roots</div><div class="on">3 excludes &amp; caches</div><div>4 replications</div><div>5 first scan</div></div>
+    <p style="margin:4px 0 8px">Paths that won't be scanned at all (SC2). Suggestions are pre-filled; caches (<code>CACHEDIR.TAG</code>) are always recorded and hidden in the view (UI5), so they don't need excluding.</p>
+    <table class="grid"><tr><th></th><th>path</th><th>why</th></tr>
+      <tr><td><input type="checkbox" checked></td><td class="mono">/nix/store</td><td class="muted">rebuildable from config</td></tr>
+      <tr><td><input type="checkbox" checked></td><td class="mono">/proc /sys /dev /run /tmp</td><td class="muted">virtual</td></tr>
+      <tr><td><input type="checkbox"></td><td class="mono">/var/lib/docker</td><td class="muted">rebuildable? images can be pulled again (${M.fmtBytes(M.byPath.get("/var/lib/docker").tot.bytes)})</td></tr>
+      <tr><td><input type="checkbox"></td><td class="mono">+ add path…</td><td></td></tr></table>
+    <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end"><button class="btn">back</button><button class="btn on">next: replications</button></div>`;
+}
+
+// ---------------------------------------------------------------- O2-A copy box
+{
+  const el = UI.variant($("o2"), "O2-A", "Generated TOML, copy into your repo", "The UI shows the TOML for the current selection; the admin copies it. The tool never writes config.",
+    ["simple; respects G6 exactly"], ["copy-paste each change", "UI and repo can drift"]);
+  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><span class="muted mono">scan.toml</span><button class="btn">copy</button></div><pre class="toml">${esc(D.scan_toml)}</pre>
+    <p class="note" style="font-size:12px">Then: <code>dewey-stat scan --config ~/infra/dewey/scan.toml</code></p>`;
+}
+
+// ---------------------------------------------------------------- O2-B CLI first
+{
+  const el = UI.variant($("o2"), "O2-B", "CLI first: <code>detect</code> prints TOML", "Detection is a CLI command that prints commented TOML; the web UI only views the index. The O1 choices become comments to edit.",
+    ["fits an admin who lives in a terminal and git", "UI stays read-only"], ["no visual selection", "first contact is a wall of text"]);
+  el.innerHTML = `<div class="term"><span class="c">$ dewey-stat detect &gt; ~/infra/dewey/scan.toml</span>
+<span class="c">$ cat ~/infra/dewey/scan.toml</span>
+<span class="d"># generated by dewey-stat detect on atlas. edit freely; this file is yours.</span>
+roots = [
+  "/",                <span class="d"># ext4 nvme0n1p2, 212 GB used</span>
+  "/tank",            <span class="d"># zfs pool tank: 10 datasets, ${M.fmtBytes(M.datasets.filter((d) => d.kind === "zfs").reduce((a, d) => a + d.referenced, 0))} referenced</span>
+]
+exclude = [
+  "/nix/store",       <span class="d"># rebuildable</span>
+  "/proc", "/sys", "/dev", "/run", "/tmp",
+  <span class="d"># "/var/lib/docker",   # 1.6 GB, rebuildable? uncomment to skip</span>
+]
+<span class="d"># skipped automatically:</span>
+<span class="d">#   /home/alice           bind of tank/home/alice (counted once)</span>
+<span class="w">#   tank/cold-mirror      not mounted: size only (2.4 TB)</span>
+<span class="w">#   /tank/svc/kopia       unreadable as dan: estimated from zfs list (412 GB)</span>
+<span class="d">#   /run/media/alice/...  removable; add explicitly to scan</span>
+<span class="c">$ dewey-stat scan --config ~/infra/dewey/scan.toml &amp;&amp; dewey-stat serve</span>
+<span class="d">serving http://127.0.0.1:7878 (index: ~/.cache/dewey-stat/atlas.idx)</span></div>`;
+}
+
+// ---------------------------------------------------------------- O2-C live config check
+{
+  const el = UI.variant($("o2w"), "O2-C", "Live config check", "The UI watches the admin's TOML and annotates it: covered size per replication (MP6), paths not in the index (MP5), rules that match nothing new. Edits show on save (MP4).",
+    ["catches the Documnets typo immediately", "coverage numbers next to the rule that causes them"], ["needs file watching", "read-only view of an editor; edits happen elsewhere"]);
+  const lines = D.replications_toml.split("\n");
+  let rep = null;
+  const ann = lines.map((l) => {
+    const nm = l.match(/^name = "(.+)"/); if (nm) { rep = D.replications.find((r) => r.name === nm[1]); return `<span class="good">✓ covers ${M.fmtBytes(M.root().tot.byRep[rep.name] || 0)}</span>`; }
+    if (/^(include|exclude) =/.test(l) && rep) {
+      const ps = [...l.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+      const miss = ps.filter((p) => !M.byPath.has(p));
+      if (miss.length) return `<span class="bad">⚠ not in index: ${esc(miss.join(", "))}</span>`;
+      return `<span class="muted">${ps.length} paths, ${M.fmtBytes(ps.reduce((a, p) => a + M.byPath.get(p).tot.bytes, 0))}</span>`;
+    }
+    if (/^skip_caches = true/.test(l) && rep) { const c = rep.include.reduce((a, p) => a + (M.byPath.get(p)?.tot.cacheBytes || 0), 0); return c ? `<span class="muted">skips ${M.fmtBytes(c)} of caches</span>` : ""; }
+    return "";
+  });
+  el.innerHTML = `<div class="muted mono" style="margin-bottom:4px">~/infra/dewey/replications.toml · watching · saved 12 s ago</div><div class="gutter">${lines.map((l, i) => `<div>${esc(l) || " "}</div><div class="g">${ann[i] || " "}</div>`).join("")}</div>
+    <p class="bad" style="font-size:12px;margin:6px 0 0">1 problem: <code>/tank/home/alice/Documnets</code> (milton-syncoid) does not exist. Did you mean <code>/tank/home/alice/Documents</code>?</p>`;
+}
+
+// ---------------------------------------------------------------- O3
+const o3a = UI.variant($("o3"), "O3-A", "Per-dataset bars", "One bar per dataset: total from <code>zfs list</code> up front, walked part filling in. After the walk, the unaccounted remainder is labelled unreadable (G5).",
+  ["honest about what's known vs walked", "works before any folder detail"], ["no folder detail while scanning"]);
+const o3b = UI.variant($("o3"), "O3-B", "Treemap from the first second", "The normal view, browsable mid-scan: datasets sized from <code>zfs list</code>, unwalked space shaded, partial folders dashed (as T7).",
+  ["no separate progress screen", "R8: browse finished folders right away"], ["shapes shift as the walk lands"]);
+const o3c = UI.variant($("o3"), "O3-C", "Log / status line", "A compact status line (could also be the CLI's output) with rates and counts.",
+  ["minimal; fits CLI and a corner of the UI"], ["no sense of where the space is"]);
+const totFiles = M.root().tot.files;
+const o3w = UI.widget(o3b, { start: "/tank", depth: 2, height: 330, scanT: 0.3, readout: "bar", key: "none" });
+
+function drawO3(T) {
+  const st = UI.scanState(T);
+  const rows = M.datasets.filter((d) => d.referenced > 0).sort((a, b) => b.referenced - a.referenced);
+  const max = rows[0].referenced;
+  o3a.innerHTML = rows.map((d) => {
+    const pend = st && d.node ? (st.pending.get(d.node.id) || 0) : 0;
+    const walked = d.walked - pend, done = T >= 1, hidden = done ? d.hidden : 0, notYet = d.referenced - walked - hidden;
+    const w = (b) => (100 * b / max).toFixed(2);
+    return `<div class="dsbar"><span class="mono" title="${esc(d.mount)}">${esc(d.name)}</span><div class="track"><i style="width:${w(walked)}%;background:var(--accent)"></i><i style="width:${w(hidden)}%;background:repeating-linear-gradient(45deg,#4a5162 0 2px,#2a2f3a 2px 6px)"></i><i style="width:${w(notYet)}%;background:#ffffff18"></i></div>
+      <span class="mono muted" style="text-align:right">${done ? (hidden ? `<span class="warn">${M.fmtBytes(hidden)} unreadable</span>` : "✓ " + M.fmtBytes(walked)) : `${M.fmtBytes(walked)} / ${M.fmtBytes(d.referenced)}`}</span></div>`;
+  }).join("") + `<div class="legend-inline" style="margin-top:6px"><span><span class="sw" style="background:var(--accent)"></span>walked</span><span><span class="sw" style="background:#ffffff30"></span>known from zfs list / df, not walked yet</span><span><span class="sw" style="background:#4a5162"></span>unreadable (estimate)</span></div>`;
+  o3w.set({ scanT: T >= 1 ? null : T });
+  const walkedBytes = st ? M.root().tot.bytes - [...st.pending.values()].reduce((a, b) => a + b, 0) : M.root().tot.bytes;
+  const ent = Math.round(totFiles * Math.min(1, T * 0.85 + 0.03));
+  const secs = Math.round(T * 540);
+  o3c.innerHTML = `<div class="term">${T >= 1 ? `<span class="c">scan complete</span> in 9m00s · ${M.fmtCount(totFiles)} files · ${M.fmtCount(M.root().tot.folders)} folders · ${M.fmtBytes(M.root().tot.bytes)} logical
+<span class="w">1,660 folders unreadable</span> (≈ ${M.fmtBytes(M.datasets.reduce((a, d) => a + d.hidden, 0))} hidden, estimated from zfs list)
+caches: ${M.fmtBytes(M.root().tot.cacheBytes)} in ${M.fmtCount(M.root().tot.cacheFiles)} files (hidden in view)` :
+`scanning atlas · ${Math.floor(secs / 60)}m${String(secs % 60).padStart(2, "0")}s · 16 threads
+  walked   ${M.fmtBytes(walkedBytes).padStart(9)} of ${M.fmtBytes(M.datasets.reduce((a, d) => a + d.referenced, 0))} (zfs list)
+  entries  ${M.fmtCount(ent).padStart(9)} · ${(ent / Math.max(secs, 1) / 1000).toFixed(1)}k/s
+  folders done ${M.fmtCount(Math.round(M.root().tot.folders * T))} · in progress: /tank/media/tv, /tank/photos/thumbs/2a
+  <span class="w">unreadable so far: ${Math.round(1660 * T)}</span>`}</div>`;
+}
+const sl = $("scanT"); sl.oninput = () => { $("scanTl").textContent = sl.value + "%"; drawO3(sl.value / 100); };
+drawO3(0.3);
+</script>
+</body>
+</html>

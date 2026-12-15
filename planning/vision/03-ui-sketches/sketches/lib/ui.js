@@ -10,13 +10,14 @@ const UI = (() => {
   const chip = (st) => `<span class="chip" style="background:${S[st].color}">${S[st].short}</span>`;
 
   // ---------------------------------------------------------- scan simulation (UI6, onboarding)
-  // Each folder at depth >= 3 gets a finish time in [0,1]; at time T, unfinished subtrees are not walked.
+  // Each top folder of a dataset gets a finish time in [0,1]; at time T, unfinished subtrees are not walked.
   // Dataset roots are never pending: zfs list knows them before the walk starts.
   const finish = new Map();
   const dsRoots = new Set(M.datasets.filter((d) => d.node).map((d) => d.node.id));
   {
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (const n of M.nodes) if (n.depth === 3 && !dsRoots.has(n.id)) finish.set(n.id, Math.pow(rnd(), 0.7));
+    const holdsDs = new Set(); for (const id of dsRoots) for (let c = M.nodes[id]; c; c = c.parent == null ? null : M.nodes[c.parent]) holdsDs.add(c.id);
+    for (const n of M.nodes) if (n.parent != null && dsRoots.has(n.parent) && !holdsDs.has(n.id)) finish.set(n.id, Math.pow(rnd(), 0.7));
   }
   const dsRootOf = (n) => { let c = n; while (c && !dsRoots.has(c.id)) c = c.parent == null ? null : M.nodes[c.parent]; return c; };
   function scanState(T) {
