@@ -57,3 +57,17 @@ Keep the spike short. If a question turns out deep, record what's known and list
 - Raw host logs (`host/spike-*`, 1.2 MB) stay out of git, as the user agreed. `host/summary.txt`, built by `host/summarize.py`, keeps every number the results use.
 - milton's `/persist-home` is left out of the shape and size results: it held this spike's generated tree.
 - Results are in `results.md`.
+
+## Outcome
+- Measured walk speed, index size and publishing on a generated 5M-file tree locally (`local/results-local.md`).
+- Wrote audited host scripts (`host/`). The admin ran them on jeremy, wilbur and milton, without and with root.
+- `results.md` answers each question with numbers from jeremy's 11 TB pool, marks the scale targets, and ends each answer with what it implies for 04. In short: walk with many threads, take dataset totals from `zfs list` at once, a compact per-file index is about 1 GB at 50M entries, and per-dataset `written` gives change detection with no root.
+
+Follow-ups:
+- `zfs diff` time on a large change set, and whether the admin accepts `zfs allow diff`.
+- What snapshots hold, in a form the admin can act on (`zfs destroy -nv`, `written@`).
+- Measure in-memory index size (only estimated here).
+
+Process friction:
+- Raw host logs (1.2 MB) were too large for git history. Plans that collect host data should say up front where raw output lives and that only a summary is committed.
+- Mount layouts (bind mounts, the same dataset under two paths, roots passed twice) were only found in the results. A quick look at `findmnt` output before the main run would have caught them.
