@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI sketches overview</title>
+<link rel="stylesheet" href="lib/style.css">
+<script src="data.js"></script>
+<script src="lib/model.js"></script>
+<script src="lib/ui.js"></script>
+</head>
+<body>
+<main>
+<h1>UI sketches, round 1</h1>
+<p class="lead">Non-functional mockups for <code>vision/03-ui-sketches</code>. Every page compares variants along named design questions; the interview walks the questions
+one at a time. Pages are static HTML: open them from disk, no server or network needed.</p>
+
+<h2>Sample data</h2>
+<div id="data" class="note"></div>
+
+<h2>Questions</h2>
+<table class="grid" id="qs"><tr><th>id</th><th>question</th><th>variants</th></tr></table>
+
+<h2>How to read the variants</h2>
+<p class="note">Each variant changes one thing from a neutral baseline (2-level nested treemap, color by type category, breadcrumb + readout bar).
+The +/− lines are my first take. In the interview, pick a preference per question, name what's strong in the losers, and flag anything missing.
+Round 2 combines the picks into 1–2 full layouts per view.</p>
+</main>
+<script>
+UI.siteHeader("index.html");
+const r = M.root(), D = M.D;
+document.getElementById("data").innerHTML = `Invented host <code>${D.host}</code>: ${M.fmtBytes(r.tot.bytes)} logical in ${M.fmtCount(r.tot.files)} files and ${M.fmtCount(r.tot.folders)} folders,
+  max depth ${Math.max(...M.nodes.map((n) => n.depth))}, the widest folder ${M.fmtCount(Math.max(...M.nodes.map((n) => n.files.length + n.rest.reduce((a, g) => a + g.count, 0))))} entries.
+  Shape from the 05 spike (bytes in video and photos; counts in source trees, thumbnails and system files). ${D.replications.length} replications:
+  ${D.replications.map((x) => `<code>${x.name}</code> (${x.kind})`).join(", ")}; one config path has a typo on purpose (MP5).
+  Regenerate with <code>python3 gen_data.py</code>.`;
+const Q = [
+  ["treemap.html", "T1", "Nesting depth and what a folder's color means", "flat · flat with type bands · nested 3 · nested to files (cushion)"],
+  ["treemap.html", "T2", "Protection status next to file type", "outline · texture · dim safe · status mode + filter · header strip · edge bar"],
+  ["treemap.html", "T3", "Which path is this rectangle?", "readout bar · tooltip · linked tree"],
+  ["treemap.html", "T4", "Color key and stats block", "side panel · bottom strip · overlay + drawer"],
+  ["treemap.html", "T5", "Loose files and very wide folders", "group by type · one block · threshold bucket"],
+  ["treemap.html", "T6", "Palette", "category · extension shade · top 10"],
+  ["treemap.html", "T7", "Partial scan and hidden space", "simulated scan (one design, for reaction)"],
+  ["tree.html", "L1", "Tree shape", "expandable tree · one-folder table · Miller columns · icicle"],
+  ["tree.html", "L2", "Status in a row", "chip · left border · split bar"],
+  ["tree.html", "L3", "Deep paths", "wrapping · middle collapse · capped indent · uncapped"],
+  ["tree.html", "L4", "Very wide folders", "top N · group by type · virtual scroll"],
+  ["onboarding.html", "O1", "Choosing what to scan", "flat mount table · device/pool tree · wizard"],
+  ["onboarding.html", "O2", "Config handoff and checks (G6)", "copy box · CLI detect · live config check"],
+  ["onboarding.html", "O3", "First scan progress", "dataset bars · live treemap · status line"],
+];
+document.getElementById("qs").innerHTML += Q.map(([f, id, q, v]) => `<tr><td class="mono"><a href="${f}#${id}">${id}</a></td><td>${q}</td><td class="muted">${v}</td></tr>`).join("");
+</script>
+</body>
+</html>

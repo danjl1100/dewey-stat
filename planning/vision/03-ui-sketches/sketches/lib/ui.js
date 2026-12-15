@@ -384,6 +384,7 @@ const UI = (() => {
     return v.querySelector(".body");
   }
   function siteHeader(active) {
+    document.querySelectorAll("h2 .q").forEach((q) => { q.parentElement.id = q.textContent; });
     const pages = [["index.html", "overview"], ["treemap.html", "treemap"], ["tree.html", "folder tree"], ["onboarding.html", "onboarding & scan"]];
     document.body.prepend(h(`<header class="site"><b>dewey-stat · UI sketches</b><nav>${pages.map(([f, l]) => `<a href="${f}" class="${f === active ? "on" : ""}">${l}</a>`).join("")}</nav>
       <span class="muted" style="margin-left:auto;font-size:12px">synthetic host <code>${M.D.host}</code> · round 1 · click to drill in, right-click to go up</span></header>`));
