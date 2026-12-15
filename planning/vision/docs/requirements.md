@@ -92,6 +92,8 @@ Approximate, for [[vision/05-scan-spike/plan]] to test:
 - first top-level totals within about a minute of starting a scan
 - an index for that pool small enough to copy to a laptop
 
+After [[vision/05-scan-spike/results]]: 20 TB is jeremy's real pool size, but real pools hold about 140k entries per TB, so a full pool is about 3M entries. Design for about 10M entries, and treat 50M as a stretch target the design must not rule out.
+
 ## Test plan
 
 | Group | Testing |
