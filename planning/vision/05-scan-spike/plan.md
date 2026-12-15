@@ -54,3 +54,6 @@ Keep the spike short. If a question turns out deep, record what's known and list
 ## Decisions
 - Local first: a generated 5M-file tree (`local/gen_tree.py`) on ext4, warm cache only. Results in `local/results-local.md`.
 - Host runs use a stdlib Python script for data shape, sizes and encodings, plus the std-only Rust walker from `local/walk` for parallel timing. Python threads slowed warm walks locally (GIL), so they can't stand in for a native parallel walker. The user accepted the extra audit and build step.
+- Raw host logs (`host/spike-*`, 1.2 MB) stay out of git, as the user agreed. `host/summary.txt`, built by `host/summarize.py`, keeps every number the results use.
+- milton's `/persist-home` is left out of the shape and size results: it held this spike's generated tree.
+- Results are in `results.md`.
