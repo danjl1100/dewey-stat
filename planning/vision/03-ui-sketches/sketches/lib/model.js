@@ -63,10 +63,11 @@ const M = (() => {
     const base = CATS[catOf(ext)].color;
     if (mode === "ext") {
       const [h, s, l] = hexToHsl(base), j = hash(ext);
-      return `hsl(${(h + (j % 24) - 12).toFixed(0)} ${s.toFixed(0)}% ${(l + ((j >> 5) % 26) - 13).toFixed(0)}%)`;
+      const L = Math.min(78, Math.max(42, l + ((j >> 5) % 30) - 15)), Sat = Math.min(65, s);
+      return `hsl(${(h + (j % 20) - 10).toFixed(0)} ${Sat.toFixed(0)}% ${L.toFixed(0)}%)`;
     }
     if (mode === "topN") {
-      if (!topN) topN = Object.entries(root().byExt).sort((a, b) => b[1].bytes - a[1].bytes).slice(0, 10).map((e) => e[0]);
+      if (!topN) topN = Object.entries(root().tot.byExt).sort((a, b) => b[1].bytes - a[1].bytes).slice(0, 10).map((e) => e[0]);
       const i = topN.indexOf(ext);
       return i >= 0 ? TOPN_PALETTE[i] : "#4a5262";
     }
