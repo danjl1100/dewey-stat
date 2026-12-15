@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Folder tree sketches</title>
+<link rel="stylesheet" href="lib/style.css">
+<script src="data.js"></script>
+<script src="lib/model.js"></script>
+<script src="lib/ui.js"></script>
+<style>
+  .lt { font-size: 12.5px; max-height: 460px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; }
+  .lt table { border-collapse: collapse; width: 100%; }
+  .lt td, .lt th { padding: 2px 6px; white-space: nowrap; border-bottom: 1px solid #ffffff08; }
+  .lt th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-weight: 600; font-size: 11px; text-align: left; cursor: pointer; z-index: 1; }
+  .lt td.n { text-align: right; font-family: var(--mono); font-size: 11.5px; }
+  .lt tr.r:hover td { background: #ffffff0c; }
+  .lt tr.sel td { background: #8ab4ff22; }
+  .lt .tw { display: inline-block; width: 14px; color: var(--muted); cursor: pointer; }
+  .lt .nm { overflow: hidden; text-overflow: ellipsis; max-width: 190px; display: inline-block; vertical-align: bottom; }
+  .lt .fileicon { color: var(--muted); }
+  .mix { display: flex; width: 56px; height: 8px; border-radius: 2px; overflow: hidden; background: #ffffff10; }
+  .mix i { display: block; height: 100%; }
+  .pbar { width: 56px; height: 8px; background: #ffffff10; border-radius: 2px; overflow: hidden; }
+  .pbar i { display: block; height: 100%; background: var(--accent); opacity: .7; }
+  .miller { display: flex; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; height: 420px; }
+  .miller .col { flex: none; width: 230px; border-right: 1px solid var(--line); overflow-y: auto; font-size: 12.5px; }
+  .miller .it { display: grid; grid-template-columns: 1fr auto; gap: 4px; padding: 2px 8px; cursor: pointer; position: relative; }
+  .miller .it .bg { position: absolute; left: 0; top: 0; bottom: 0; background: #8ab4ff18; z-index: 0; }
+  .miller .it span { position: relative; z-index: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .miller .it .n { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .miller .it.on { background: #8ab4ff33; }
+  .icicle svg { width: 100%; display: block; background: #0c0e13; border-radius: 4px; cursor: pointer; }
+  .icicle text { font: 10.5px system-ui; fill: #0b0d12; pointer-events: none; }
+  .pathbox { font-family: var(--mono); font-size: 12px; background: #0c0e13; border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+  .pathbox .seg { color: var(--accent); }
+  .pathbox .el { background: var(--panel2); border-radius: 3px; padding: 0 4px; color: var(--muted); cursor: pointer; }
+  .stat-left td:first-child { border-left: 4px solid transparent; }
+</style>
+</head>
+<body>
+<main>
+<h1>Linear folder tree view (UI2, UI3, UI4)</h1>
+<p class="lead">The tree is the precise, sortable counterpart to the treemap: exact numbers, names that don't fit in rectangles, and keyboard-friendly navigation.
+Questions: which tree shape, how status shows in a row, how to handle depth-28 paths and folders with 10<sup>5</sup> entries.</p>
+
+<h2><span class="q">L1</span>Tree shape</h2>
+<div class="variants" id="l1"></div>
+
+<h2><span class="q">L2</span>Status in a row</h2>
+<p class="note">Same folder (<code>/tank/home/alice</code>), three encodings. Mixed folders are the hard case: <code>alice</code> itself is mixed (Downloads excluded from restic, <code>Documents</code> also on USB borg).</p>
+<div class="variants" id="l2"></div>
+
+<h2><span class="q">L3</span>Deep paths (28 levels)</h2>
+<p class="note">The deepest folder in the sample is a <code>node_modules</code> chain under <code>/tank/home/alice/code/legacy-webapp</code>. How the current path and indentation behave at that depth.</p>
+<div class="variants" id="l3"></div>
+
+<h2><span class="q">L4</span>Very wide folders (10<sup>5</sup> entries)</h2>
+<p class="note"><code>/var/lib/mail-spool/cur</code> holds 104k files; <code>/tank/photos/upload-inbox</code> 42k. What a row list shows when a folder is opened.</p>
+<div class="variants" id="l4"></div>
+</main>
+<script>
+UI.siteHeader("tree.html");
+const $ = (id) => document.getElementById(id);
+const S = M.STATUS;
+
+const mix = (n) => {
+  const byCat = {}; for (const [e, v] of Object.entries(n.tot.byExt)) { const c = M.catOf(e); byCat[c] = (byCat[c] || 0) + v.bytes; }
+  const t = n.tot.bytes || 1;
+  return `<div class="mix" title="${Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([c, b]) => M.CATS[c].label + " " + M.fmtBytes(b)).join("\n")}">${Object.entries(byCat).sort((a, b) => b[1] - a[1]).map(([c, b]) => `<i style="width:${M.pct(b, t)}%;background:${M.CATS[c].color}"></i>`).join("")}</div>`;
+};
+const mixItem = (it) => it.kind === "folder" ? mix(it.node) : `<div class="mix"><i style="width:100%;background:${M.colorOf(it.ext)}"></i></div>`;
+const statusSplit = (n) => { const t = n.tot.bytes || 1; return `<div class="mix" style="width:60px">${M.STATUS_KEYS.map((k) => `<i style="width:${M.pct(n.tot.byStatus[k], t)}%;background:${S[k].color}"></i>`).join("")}</div>`; };
+const stOf = (it) => it.kind === "folder" ? it.node.status : it.status;
+const icon = (it) => it.kind === "folder" ? "" : it.kind === "group" ? '<span class="fileicon">≡ </span>' : it.kind === "hidden" ? '<span class="bad">? </span>' : '<span class="fileicon">· </span>';
+
+// ---------------------------------------------------------------- L1-A expandable tree
+function expTree(el, opts = {}) {
+  const open = new Set((opts.open || ["/", "/tank"]).map((p) => M.byPath.get(p).id));
+  const o = { status: "chip", maxChildren: 60, indentCap: null, ...opts };
+  const draw = () => {
+    const rows = [];
+    const walk = (n, depth, parentBytes) => {
+      const its = M.items(n);
+      // always keep rows on an opened chain, even past the limit
+      const shown = its.filter((it, i) => i < o.maxChildren || (it.kind === "folder" && open.has(it.node.id)));
+      for (const it of shown) {
+        const isF = it.kind === "folder", op = isF && open.has(it.node.id);
+        let ind = depth * 14, capNote = "";
+        if (o.indentCap && depth > o.indentCap) { ind = o.indentCap * 14; capNote = `<span class="muted" title="${depth} levels deep">↳${depth} </span>`; }
+        const st = stOf(it);
+        const stc = o.status === "chip" ? `<td>${UI.chip(st)}</td>` : o.status === "split" ? `<td>${isF ? statusSplit(it.node) : UI.chip(st)}</td>` : "";
+        const border = o.status === "border" ? ` style="border-left:4px solid ${S[st].color}"` : "";
+        rows.push(`<tr class="r ${o.sel === it.node?.id ? "sel" : ""}" ${isF ? `data-id="${it.node.id}"` : ""}>
+          <td${border}><span style="display:inline-block;width:${ind}px"></span>${capNote}<span class="tw">${isF && it.node.children.length + it.node.files.length + it.node.rest.length ? (op ? "▾" : "▸") : ""}</span>${icon(it)}<span class="nm" title="${esc(isF ? it.node.path : it.name)}">${esc(it.name)}${isF ? "/" : ""}</span></td>
+          <td><div class="pbar"><i style="width:${M.pct(it.bytes, parentBytes).toFixed(1)}%"></i></div></td>
+          <td class="n">${M.pct(it.bytes, parentBytes).toFixed(1)}%</td>
+          <td class="n">${M.fmtBytes(it.bytes)}</td>
+          <td class="n">${isF ? M.fmtCount(it.node.tot.files) : it.count ? M.fmtCount(it.count) : 1}</td>
+          <td>${mixItem(it)}</td>${stc}</tr>`);
+        if (op) walk(it.node, depth + 1, it.bytes);
+      }
+      if (its.length > shown.length) {
+        const rest = its.filter((it) => !shown.includes(it));
+        rows.push(`<tr><td><span style="display:inline-block;width:${depth * 14 + 14}px"></span><span class="muted">… ${rest.length} more items, ${M.fmtBytes(rest.reduce((a, i) => a + i.bytes, 0))}</span></td><td colspan="6"></td></tr>`);
+      }
+    };
+    const root = M.byPath.get(o.root || "/");
+    walk(root, 0, root.tot.bytes);
+    el.innerHTML = `<div class="lt"><table><tr><th>name</th><th>% of parent</th><th></th><th>logical</th><th>files</th><th>types</th>${o.status !== "border" ? "<th>status</th>" : ""}</tr>${rows.join("")}</table></div>`;
+    el.querySelectorAll("tr[data-id]").forEach((tr) => tr.onclick = () => { const id = +tr.dataset.id; open.has(id) ? open.delete(id) : open.add(id); o.sel = null; draw(); });
+    const sel = el.querySelector("tr.sel"); if (sel) el.querySelector(".lt").scrollTop = sel.offsetTop - 120;
+  };
+  draw();
+}
+
+// ---------------------------------------------------------------- L1-B one-folder table
+function folderTable(el, start, opts = {}) {
+  let node = M.byPath.get(start), sort = "bytes", dir = -1;
+  const o = { limit: 200, ...opts };
+  const draw = () => {
+    let its = M.items(node);
+    its = [...its].sort((a, b) => sort === "name" ? dir * (a.name < b.name ? 1 : -1) * -1 : dir * -((sort === "files" ? (a.node?.tot.files || a.count || 1) - (b.node?.tot.files || b.count || 1) : a.bytes - b.bytes)));
+    const t = node.tot.bytes || 1;
+    const shown = its.slice(0, o.limit);
+    el.innerHTML = `<div class="crumb"></div><div class="lt"><table><tr><th data-s="name">name</th><th data-s="bytes">logical ${sort === "bytes" ? (dir < 0 ? "▼" : "▲") : ""}</th><th></th><th data-s="files">files ${sort === "files" ? (dir < 0 ? "▼" : "▲") : ""}</th><th>types</th><th>status</th><th>replications</th></tr>
+      ${node.parent != null ? `<tr class="r" data-up="1"><td>..</td><td colspan="6"></td></tr>` : ""}
+      ${shown.map((it) => `<tr class="r" ${it.kind === "folder" ? `data-id="${it.node.id}"` : ""}><td>${icon(it)}<span class="nm">${esc(it.name)}${it.kind === "folder" ? "/" : ""}</span></td>
+        <td class="n">${M.fmtBytes(it.bytes)}</td><td><div class="pbar"><i style="width:${M.pct(it.bytes, t)}%"></i></div></td>
+        <td class="n">${it.kind === "folder" ? M.fmtCount(it.node.tot.files) : it.count ? M.fmtCount(it.count) : 1}</td><td>${mixItem(it)}</td><td>${UI.chip(stOf(it))}</td>
+        <td class="muted">${esc((it.kind === "folder" ? it.node.reps : it.parent?.reps || []).join(", "))}</td></tr>`).join("")}
+      ${its.length > shown.length ? `<tr><td colspan="7" class="muted">… ${its.length - shown.length} more</td></tr>` : ""}</table></div>`;
+    UI.crumb(el.querySelector(".crumb"), node, (n) => { node = n; draw(); });
+    el.querySelectorAll("tr[data-id]").forEach((tr) => tr.ondblclick = tr.onclick = () => { node = M.nodes[+tr.dataset.id]; draw(); });
+    el.querySelector("tr[data-up]")?.addEventListener("click", () => { node = M.nodes[node.parent]; draw(); });
+    el.querySelectorAll("th[data-s]").forEach((th) => th.onclick = () => { if (sort === th.dataset.s) dir = -dir; else { sort = th.dataset.s; dir = -1; } draw(); });
+  };
+  draw();
+}
+
+// ---------------------------------------------------------------- L1-C miller columns
+function miller(el, path) {
+  let chain = [];
+  for (let c = M.byPath.get(path); c; c = c.parent == null ? null : M.nodes[c.parent]) chain.unshift(c);
+  const draw = () => {
+    const cols = chain.map((n, i) => {
+      const its = M.items(n).slice(0, 300), t = n.tot.bytes || 1;
+      return `<div class="col">${its.map((it) => `<div class="it ${it.kind === "folder" && chain[i + 1] === it.node ? "on" : ""}" ${it.kind === "folder" ? `data-c="${i}" data-id="${it.node.id}"` : ""}>
+        <i class="bg" style="width:${M.pct(it.bytes, t)}%"></i><span>${icon(it)}${esc(it.name)}${it.kind === "folder" ? " ›" : ""}</span><span class="n"><span class="sw" style="background:${S[stOf(it)].color};border-radius:50%"></span>${M.fmtBytes(it.bytes)}</span></div>`).join("")}</div>`;
+    });
+    el.innerHTML = `<div class="crumb"></div><div class="miller">${cols.join("")}</div>`;
+    UI.crumb(el.querySelector(".crumb"), chain[chain.length - 1], (n) => { chain = chain.slice(0, chain.indexOf(n) + 1); draw(); });
+    el.querySelectorAll(".it[data-id]").forEach((d) => d.onclick = () => { chain = chain.slice(0, +d.dataset.c + 1); chain.push(M.nodes[+d.dataset.id]); draw(); });
+    const m = el.querySelector(".miller"); m.scrollLeft = m.scrollWidth;
+  };
+  draw();
+}
+
+// ---------------------------------------------------------------- L1-D icicle
+function icicle(el, start, levels = 5) {
+  let node = M.byPath.get(start);
+  el.classList.add("icicle");
+  const draw = () => {
+    const W = el.clientWidth || 600, RH = 34, H = RH * (levels + 1), out = [];
+    const reg = [];
+    const rec = (n, x, w, d) => {
+      if (d > levels || w < 1) return;
+      let off = x;
+      for (const it of M.items(n)) {
+        const iw = w * it.bytes / (n.tot.bytes || 1);
+        if (iw < 0.6) { off += iw; continue; }
+        const k = reg.push(it) - 1;
+        out.push(`<rect x="${off}" y="${d * RH}" width="${Math.max(iw - 1, .5)}" height="${RH - 1}" fill="${it.kind === "hidden" ? "url(#unk)" : M.colorOf(it.kind === "folder" ? M.domExt(it.node) : it.ext)}" data-k="${k}"/>`);
+        out.push(`<rect x="${off}" y="${(d + 1) * RH - 4}" width="${Math.max(iw - 1, .5)}" height="3" fill="${S[stOf(it)].color}" pointer-events="none"/>`);
+        if (iw > 40) out.push(`<text x="${off + 3}" y="${d * RH + 13}">${esc(it.name.length * 6 > iw ? it.name.slice(0, Math.floor(iw / 6) - 1) + "…" : it.name)}</text>`);
+        if (iw > 50) out.push(`<text x="${off + 3}" y="${d * RH + 25}" style="opacity:.7">${M.fmtBytes(it.bytes)}</text>`);
+        if (it.kind === "folder") rec(it.node, off, iw, d + 1);
+        off += iw;
+      }
+    };
+    out.push(`<rect x="0" y="0" width="${W}" height="${RH - 1}" fill="#2a303d"/><text x="4" y="14" style="fill:#c9cfdb">${esc(node.path)}  ${M.fmtBytes(node.tot.bytes)}</text>`);
+    rec(node, 0, W, 1);
+    el.innerHTML = `<div class="crumb"></div><svg viewBox="0 0 ${W} ${H}" height="${H}"><defs><pattern id="unk" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#2a2f3a"/><rect width="1.5" height="8" fill="#4a5162"/></pattern></defs>${out.join("")}</svg><div class="readout"><span class="m">hover a bar · click to zoom · status is the thin strip under each bar</span></div>`;
+    UI.crumb(el.querySelector(".crumb"), node, (n) => { node = n; draw(); });
+    const svg = el.querySelector("svg"), ro = el.querySelector(".readout");
+    svg.onmousemove = (e) => { const k = e.target.getAttribute("data-k"); if (k == null) return; const d = UI.describe(reg[+k]); ro.innerHTML = `<div class="p">${esc(d.path)}</div><div class="m">${d.size} · ${esc(d.type)} · ${UI.chip(d.status)}</div>`; };
+    svg.onclick = (e) => { const k = e.target.getAttribute("data-k"); if (k == null) { if (node.parent != null) { node = M.nodes[node.parent]; draw(); } return; } const it = reg[+k]; if (it.kind === "folder") { node = it.node; draw(); } };
+  };
+  draw();
+}
+
+// ---------------------------------------------------------------- L1
+expTree(UI.variant($("l1"), "L1-A", "Expandable tree", "Indented rows, click to expand (ncdu / WinDirStat tree). Columns: share of parent, logical size, files, type mix, status.",
+  ["whole structure in one scroll", "compare across levels"], ["deep trees push names right", "expanded state to manage"]), { open: ["/", "/tank", "/tank/home", "/tank/home/alice"] });
+folderTable(UI.variant($("l1"), "L1-B", "One folder at a time", "Sortable table of the current folder only (ncdu style), breadcrumb to go up. Shows replication names per row.",
+  ["simplest; exact sort by size/files/name", "same navigation model as the treemap drill-down"], ["no cross-level view", "many clicks to reach deep folders"]), "/tank");
+miller(UI.variant($("l1"), "L1-C", "Miller columns", "Finder-style columns, one per level, with a size bar behind each row and a status dot.",
+  ["path is visible as columns", "siblings at every level stay in view"], ["needs horizontal scroll past ~5 levels", "narrow columns truncate names"]), "/tank/home/alice/code");
+icicle(UI.variant($("l1"), "L1-D", "Icicle", "Linear partition: each row is a depth, width is size, color is dominant type, thin strip is status. Click to zoom, click the top bar to go up.",
+  ["shows 5 levels of hierarchy at once", "pairs naturally with the treemap palette"], ["small folders become slivers", "labels only on wide bars"]), "/tank", 5);
+
+// ---------------------------------------------------------------- L2
+for (const [tag, title, st, desc, pros, cons] of [
+  ["L2-A", "Chip", "chip", "Text chip per row.", ["explicit, readable"], ["mixed says nothing about how much is unprotected"]],
+  ["L2-B", "Left border", "border", "Colored left edge, no column.", ["compact; scans down the edge"], ["needs a legend", "mixed is just grey"]],
+  ["L2-C", "Split bar", "split", "Folders show a mini stacked bar of bytes per status; files show a chip.", ["mixed folders show proportions", "spot the unprotected share"], ["denser; small shares invisible"]],
+]) expTree(UI.variant($("l2"), tag, title, desc, pros, cons), { root: "/tank/home/alice", open: ["/tank/home/alice"], status: st, maxChildren: 20 });
+
+// ---------------------------------------------------------------- L3
+const deep = M.nodes.reduce((a, n) => n.depth > a.depth ? n : a);
+const chain = []; for (let c = deep; c; c = c.parent == null ? null : M.nodes[c.parent]) chain.unshift(c);
+const openChain = chain.map((c) => c.path);
+const l3a = UI.variant($("l3"), "L3-A", "Full path, wrapping", `The deepest folder (${deep.depth} levels) shown as a full breadcrumb that wraps.`, ["nothing hidden"], ["3 lines of path; hard to scan"]);
+l3a.innerHTML = `<div class="pathbox">${chain.map((c) => `<span class="seg">${esc(c.parent == null ? "" : c.name)}</span>`).join(" / ")}</div>`;
+const l3b = UI.variant($("l3"), "L3-B", "Middle collapse", "Keep root, dataset and the last 3 segments; click … to expand.", ["one line", "dataset context kept"], ["hides where in the chain you are"]);
+{
+  const ds = chain.find((c) => c.path === "/tank/home/alice");
+  const tail = chain.slice(-3), mid = chain.slice(chain.indexOf(ds) + 1, -3);
+  l3b.innerHTML = `<div class="pathbox"><span class="seg">/tank/home/alice</span> <span class="muted">[dataset]</span> / <span class="el" title="${esc(mid.map((c) => c.name).join("/"))}">… ${mid.length} levels</span> / ${tail.map((c) => `<span class="seg">${esc(c.name)}</span>`).join(" / ")}</div>`;
+  l3b.querySelector(".el").onclick = function () { this.outerHTML = mid.map((c) => `<span class="seg">${esc(c.name)}</span>`).join(" / "); };
+}
+expTree(UI.variant($("l3"), "L3-C", "Tree with capped indent", "Tree opened along the chain. Indentation stops growing at 8 levels; deeper rows show their depth (↳n).",
+  ["names stay readable at depth 28"], ["indent no longer shows nesting past the cap"]), { open: openChain, indentCap: 8, maxChildren: 6, sel: deep.id });
+expTree(UI.variant($("l3"), "L3-D", "Tree, uncapped indent", "Same tree, indentation grows freely (14px per level).", ["honest nesting"], ["names run off the right at depth 28"]),
+  { open: openChain, maxChildren: 6, sel: deep.id });
+
+// ---------------------------------------------------------------- L4
+const l4a = UI.variant($("l4"), "L4-A", "Top N + remainder row", "Show the 200 largest entries and one \"… N more\" row with their total. (Mocked names: the sample index aggregates this folder.)", ["bounded rendering cost", "largest entries are what matter for space"], ["the long tail is not browsable"]);
+{
+  const g = M.byPath.get("/var/lib/mail-spool/cur"), N = g.tot.files, top = [];
+  for (let i = 0; i < 200; i++) top.push({ name: `${(1700000000 + i * 37).toString(36)}.M${i % 97}P${i % 13}:2,S`, bytes: Math.round(9e6 / (1 + i * 0.35)) });
+  const topB = top.reduce((a, r) => a + r.bytes, 0);
+  l4a.innerHTML = `<div class="crumb mono">/var/lib/mail-spool/cur <span class="muted" style="margin-left:auto">${M.fmtBytes(g.tot.bytes)} · ${N.toLocaleString()} files</span></div><div class="lt" style="height:300px"><table><tr><th>name</th><th>logical ▼</th><th>status</th></tr>
+    ${top.map((r) => `<tr class="r"><td class="mono">${r.name}</td><td class="n">${M.fmtBytes(r.bytes)}</td><td>${UI.chip("none")}</td></tr>`).join("")}
+    <tr><td class="muted">… ${(N - 200).toLocaleString()} more files</td><td class="n">${M.fmtBytes(g.tot.bytes - topB)}</td><td></td></tr></table></div>`;
+}
+const l4b = UI.variant($("l4"), "L4-B", "Group by type when wide", "Above ~1,000 entries, a folder's own files show as one row per extension (what the index stores as aggregates).", ["types answer \"what is this\" at a glance"], ["individual names need a second step (search / expand group)"]);
+folderTable(l4b, "/tank/photos/upload-inbox");
+const l4c = UI.variant($("l4"), "L4-C", "Virtual scroll over every entry", "All entries in one scrollable list, rendered on demand. (Mocked: 104,000 rows, names synthetic.)", ["complete", "familiar file-manager feel"], ["10^5 rows is not reviewable by a person", "needs per-file names in the index"]);
+{
+  const N = 104000, RH = 20;
+  l4c.innerHTML = `<div class="crumb mono">/var/lib/mail-spool/cur <span class="muted" style="margin-left:auto">${N.toLocaleString()} entries</span></div><div class="lt" style="height:300px;position:relative"><div style="height:${N * RH}px"></div><table style="position:absolute;top:0"></table></div>`;
+  const box = l4c.querySelector(".lt"), tb = box.querySelector("table");
+  const draw = () => {
+    const first = Math.floor(box.scrollTop / RH), rows = [];
+    for (let i = first; i < first + 18 && i < N; i++) { const s = 2000 + ((i * 2654435761) >>> 0) % 40000; rows.push(`<tr style="height:${RH}px"><td class="mono">${(1700000000 + i * 37).toString(36)}.M${i % 97}P${i % 13}:2,S</td><td class="n">${M.fmtBytes(s)}</td><td>${UI.chip("none")}</td></tr>`); }
+    tb.style.top = first * RH + "px"; tb.innerHTML = rows.join("");
+  };
+  box.onscroll = draw; draw();
+}
+</script>
+</body>
+</html>
