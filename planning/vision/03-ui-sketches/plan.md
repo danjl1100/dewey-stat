@@ -27,3 +27,18 @@ Do not modify any project files. This task is exploration with recommendations, 
 - Round 1 covered 14 design questions (T1–T7 treemap, L1–L4 folder tree, O1–O3 onboarding). Preferences are in [[vision/03-ui-sketches/round1-feedback]].
 - Round 2 combined the picks into one layout and a replication view, and answered round 1's two open questions (files inside type groups, interior folders during a scan). Feedback in [[vision/03-ui-sketches/round2-feedback]] was applied without a third interview.
 - The filter chips split status into four non-overlapping parts (both, backup only, mirror only, none). An empty filter means show all.
+
+## Outcome
+- Built a synthetic index shaped like the 05 spike, a shared model (rollups, protection status, missing config paths) and static HTML sketches in `sketches/`.
+- Round 1: 14 design questions with 2 to 6 variants each, across treemap, folder tree and onboarding. Interviewed one question at a time.
+- Round 2: a combined layout and a replication view built from the picks, plus answers to the two open questions. Interviewed, and the changes applied.
+- Recommendations and implications for 04 are in [[vision/03-ui-sketches/recommendations]].
+
+Follow-ups:
+- Optional in-UI editor for the replication TOML, for a quick analyze-edit loop. Conflicts with G6 as written; the requirement may need amending first.
+- Rendering spike: a treemap nested to files at 10^5 to 10^6 visible files (canvas or WebGL, pixel cutoff, hit-testing) during once-per-second scan updates.
+- Not sketched: keyboard navigation, narrow layout, UI9 overhead view.
+
+Process friction:
+- Checking the sketches needed a headless browser (`nix shell nixpkgs#chromium`) for screenshots and scripted clicks. Worth noting for future UI tasks.
+- The planning process has no place for multi-round user feedback; it went in plan-local files linked from Decisions.
