@@ -1,6 +1,6 @@
 # UI sketch recommendations
 
-Summary of [[vision/03-ui-sketches/plan]], for [[vision/04-top-design/plan]]. Evidence is in [[vision/03-ui-sketches/round1-feedback]] and [[vision/03-ui-sketches/round2-feedback]]. The sketches are in `sketches/` (open `sketches/index.html`; static HTML, no server). These are recommendations, not binding decisions.
+Summary of [[vision/03-ui-sketches/plan]], for [[vision/04-top-design/plan]]. Evidence is in [[vision/03-ui-sketches/round1-feedback]] and [[vision/03-ui-sketches/round2-feedback]]. The sketches are in `sketches/`: run `python3 gen_data.py` there once to generate `data.js` (seeded, so it reproduces the data from the interviews), then open `sketches/index.html` (static HTML, no server). These are recommendations, not binding decisions.
 
 ## Recommended main view
 

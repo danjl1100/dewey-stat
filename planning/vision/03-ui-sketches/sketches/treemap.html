@@ -80,7 +80,7 @@ const t3 = { start: "/tank/home/alice", depth: 3 };
 UI.widget(UI.variant($("t3"), "T3-A", "Breadcrumb + readout bar", "Full path, size, type and status in a fixed bar below the map.",
   ["map never covered", "stable place to read"], ["eyes travel away from the cursor"]), { ...t3, readout: "bar" });
 UI.widget(UI.variant($("t3"), "T3-B", "Tooltip", "Details follow the cursor.",
-  ["no eye travel"], ["covers neighbours", "jumpy while moving"]), { ...t3, readout: "tooltip" });
+  ["no eye travel"], ["covers neighbors", "jumpy while moving"]), { ...t3, readout: "tooltip" });
 UI.widget(UI.variant($("t3"), "T3-C", "Linked linear tree", "A tree beside the map shows the current folder's chain and children. <b>Hovering a block expands its path in the tree.</b> Click rows to navigate.",
   ["path shown as structure, not text", "tree doubles as navigation (merges with the folder-tree view)"], ["takes width", "tree jumps while hovering"]),
   { ...t3, readout: "none", sideTree: true });
