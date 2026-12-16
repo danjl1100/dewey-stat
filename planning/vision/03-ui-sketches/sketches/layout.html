@@ -14,7 +14,7 @@
   .app { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .app .bar1 { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); background: #161a22; }
   .app .bar1 .crumb { flex: 1 1 380px; }
-  .app .cols { display: grid; grid-template-columns: 330px minmax(0, 1fr) 290px; min-height: 0; }
+  .app .cols { display: grid; grid-template-columns: 350px minmax(0, 1fr) 290px; min-height: 0; }
   .app.notree .cols { grid-template-columns: minmax(0, 1fr) 290px; }
   .app.notree .tree { display: none; }
   .app .tree { border-right: 1px solid var(--line); overflow: auto; font-size: 12.5px; }
@@ -34,10 +34,10 @@
   .tree td.n { text-align: right; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
   .tree tr.r { cursor: pointer; }
   .tree tr.r:hover td { background: #ffffff0a; }
-  .tree tr.cur td { background: #8ab4ff1f; }
-  .tree tr.sel td { background: #ffd8662a; }
+  .tree td.ncur { color: var(--accent); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
+  .tree td.nsel { background: #ffd8662e; box-shadow: inset 3px 0 0 #ffd866; }
   .tree tr.dim { opacity: .35; }
-  .tree .nmcell { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+  .tree .nmcell { max-width: 175px; overflow: hidden; text-overflow: ellipsis; }
   .tree .tw { display: inline-block; width: 12px; color: var(--muted); }
   .readout { white-space: normal; }
   .side h4 { margin: 10px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
@@ -67,7 +67,7 @@ a readout with status first (T3), the side panel (T4), type groups that open int
 <div id="app"></div>
 
 <h2><span class="q">R2-B</span>Inside a dataset during the first scan (T7 open question)</h2>
-<p class="note">Dataset frames are exact from the start (<code>zfs list</code>). Below that, folder sizes are unknown until walked, so they appear small and grow. <b>Live</b> re-sorts by size on every update, so a large folder rises to the top-left as it is discovered.
+<p class="note">Dataset frames are exact from the start (<code>zfs list</code>). Below that, folder sizes are unknown until walked, so they appear small and grow. <b>Live</b> re-sorts by size on every update, so a large folder rises to the top-left as it is discovered; "not walked yet" stays pinned to the small end (round 2 feedback).
 <b>Stable</b> keeps folders in discovery order while their parent is still walking, then sorts once when it completes. That's less motion, but the layout is wrong until then.
 Both start at <code>/tank/media</code>. Drag or play.</p>
 <div class="demo"><button class="btn" id="play2">▶ play</button><input type="range" id="T2" min="0" max="100" value="12" style="width:320px"><span class="mono" id="T2l">12%</span></div>
@@ -86,7 +86,7 @@ const S = M.STATUS;
 const FILTERS = [["both", "mirrored + backed up"], ["backup", "backup only"], ["mirror", "mirror only"], ["none", "unprotected"]];
 
 function app(el, opts = {}) {
-  const o = { height: 600, hdrLevels: 2, filter: new Set(["both", "backup", "mirror", "none"]), hideCaches: false, colorMode: "type", scanOrder: "live", ...opts };
+  const o = { height: 600, hdrLevels: 2, filter: new Set(), hideCaches: false, colorMode: "type", scanOrder: "live", ...opts };
   let node = M.byPath.get(opts.start || "/tank"), hover = null;
   const reg = [], open = new Set(), treeSort = { k: "bytes", d: -1 };
   el.className = "app";
@@ -102,7 +102,8 @@ function app(el, opts = {}) {
     UI2.render(svg, node, o, reg);
     UI2.crumb(cr, node, nav);
     drawSide(); drawTree(); drawLegend();
-    el.querySelectorAll(".flt button").forEach((b) => b.classList.toggle("on", o.filter.has(b.dataset.f)));
+    el.querySelectorAll(".flt button").forEach((b) => b.classList.toggle("on", !o.filter.size || o.filter.has(b.dataset.f)));
+    el.querySelector(".flt .muted").textContent = o.filter.size ? "only" : "show all";
     el.querySelector('[data-t="cache"]').classList.toggle("on", !o.hideCaches);
     el.querySelector('[data-t="cache"]').textContent = o.hideCaches ? "caches hidden" : "caches shown";
     el.querySelector('[data-t="color"]').textContent = o.colorMode === "status" ? "color: status" : "color: type";
@@ -113,7 +114,8 @@ function app(el, opts = {}) {
   };
 
   // ---- tree (L1-A restrained, L2 split bar, L3 capped indent, L4 groups)
-  const matches = (n) => M.STATUS_KEYS.some((k) => o.filter.has(k) && n.tot.byStatus[k] > 0) && (!o.rep || n.tot.byRep[o.rep]);
+  const inFilter = (k) => !o.filter.size || o.filter.has(k);
+  const matches = (n) => M.STATUS_KEYS.some((k) => inFilter(k) && n.tot.byStatus[k] > 0) && (!o.rep || n.tot.byRep[o.rep]);
   const drawTree = () => {
     const rows = [];
     const sel = o.selected;
@@ -128,11 +130,15 @@ function app(el, opts = {}) {
         const op = isF ? open.has(it.node.id) : isG ? open.has(gid) : false;
         const ind = Math.min(depth, 8) * 12, deep = depth > 8 ? `<span class="muted">↳${depth} </span>` : "";
         const share = M.pct(it.bytes, n === node ? (UI2.itemsOf(n, o).reduce((a, i) => a + i.bytes, 0)) : (o.scan ? o.scan.disp.get(n.id) : n.tot.bytes) || 1);
-        const cls = [isF || isG ? "r" : "", isF && it.node === node ? "cur" : "", isF && sel && selChain.has(it.node.id) && sel.kind === "folder" && sel.node === it.node ? "sel" : "", !isF && sel && sel === it ? "sel" : "",
-          isF && !matches(it.node) ? "dim" : !isF && !o.filter.has(it.status) ? "dim" : ""].join(" ");
-        const stat = isF ? UI2.splitBar(it.node.tot.byStatus, it.node.tot.bytes) : `<div class="mix" style="width:64px"><i style="width:100%;background:${S[it.status]?.color || "#444"}"></i></div>`;
-        rows.push(`<tr class="${cls}" ${isF ? `data-id="${it.node.id}"` : isG ? `data-g="${gid}"` : ""}><td class="nmcell" style="padding-left:${6 + ind}px;background:linear-gradient(to right,#8ab4ff1c ${Math.min(100, share).toFixed(1)}%,transparent ${Math.min(100, share).toFixed(1)}%)">${deep}<span class="tw">${isF && it.node.children.length + it.node.files.length + it.node.rest.length ? (op ? "▾" : "▸") : isG ? (op ? "▾" : "▸") : ""}</span>${isG ? "≡ " : isF ? "" : '<span class="muted">· </span>'}${esc(it.name)}${isF ? "/" : ""}${it.partial ? " …" : ""}</td>
-          <td class="n">${M.fmtBytes(it.bytes)}</td><td class="n">${isF ? M.fmtCount(it.node.tot.files) : it.count ? M.fmtCount(it.count) : ""}</td><td>${stat}</td></tr>`);
+        // rows are rebuilt each draw, so compare by key; a file inside a group marks its group row
+        const isSel = sel && (isF ? sel.kind === "folder" && sel.node === it.node
+          : sel.parent === it.parent && sel.ext === it.ext && (sel.kind === it.kind && sel.name === it.name || (isG && (sel.kind === "gfile" || sel.kind === "tail"))));
+        const nmCls = [isF && it.node === node ? "ncur" : "", isSel ? "nsel" : ""].join(" ");
+        const cls = [isF || isG ? "r" : "",
+          isF && !matches(it.node) ? "dim" : !isF && !inFilter(it.status) ? "dim" : ""].join(" ");
+        const stat = isF ? UI2.splitBar(it.node.tot.byStatus, it.node.tot.bytes, 50) : `<div class="mix" style="width:50px"><i style="width:100%;background:${S[it.status]?.color || "#444"}"></i></div>`;
+        rows.push(`<tr class="${cls}" ${isF ? `data-id="${it.node.id}"` : isG ? `data-g="${gid}"` : ""}><td class="nmcell ${nmCls}" style="padding-left:${6 + ind}px">${deep}<span class="tw">${isF && it.node.children.length + it.node.files.length + it.node.rest.length ? (op ? "▾" : "▸") : isG ? (op ? "▾" : "▸") : ""}</span>${isG ? "≡ " : isF ? "" : '<span class="muted">· </span>'}${esc(it.name)}${isF ? "/" : ""}${it.partial ? " …" : ""}</td>
+          <td class="n" title="${share.toFixed(1)}% of parent" style="background:linear-gradient(to left,#8ab4ff30 ${Math.min(100, share).toFixed(1)}%,transparent ${Math.min(100, share).toFixed(1)}%)">${M.fmtBytes(it.bytes)}</td><td class="n">${isF ? M.fmtCount(it.node.tot.files) : it.count ? M.fmtCount(it.count) : ""}</td><td>${stat}</td></tr>`);
         if (isF && op) walk(it.node, depth + 1);
         if (isG && op) {
           const g = UI2.groupFiles(it);
@@ -156,15 +162,15 @@ function app(el, opts = {}) {
       open.add(n.id); nav(n);
     });
     tree.querySelectorAll("tr[data-g]").forEach((tr) => tr.onclick = () => { const g = tr.dataset.g; open.has(g) ? open.delete(g) : open.add(g); drawTree(); });
-    const cur = tree.querySelector("tr.cur"); if (cur && (cur.offsetTop < tree.scrollTop || cur.offsetTop > tree.scrollTop + tree.clientHeight - 40)) tree.scrollTop = cur.offsetTop - 80;
+    const cur = tree.querySelector("td.nsel") || tree.querySelector("td.ncur"); if (cur && (cur.offsetTop < tree.scrollTop || cur.offsetTop > tree.scrollTop + tree.clientHeight - 40)) tree.scrollTop = cur.offsetTop - 80;
   };
 
   // ---- side panel (T4-A + selection)
   const drawSide = () => {
     const t = node.tot, sel = o.selected;
-    const ds = [...chain(node)].reverse().map((c) => M.datasets.find((d) => d.node === c && d.referenced > 0)).find(Boolean);
+    const ds0 = [...chain(node)].reverse().map((c) => M.datasets.find((d) => d.node === c)).find(Boolean), ds = ds0 && ds0.referenced > 0 ? ds0 : null;
     const ents = Object.entries(t.byExt).sort((a, b) => b[1].bytes - a[1].bytes), top = ents.slice(0, 9), maxB = top[0]?.[1].bytes || 1;
-    side.innerHTML = `${sel ? `<h4>selected</h4><div class="selcard"><div class="p">${esc(UI2.pathOf(sel))}</div><div style="margin-top:3px">${UI2.line2(sel)}</div>
+    side.innerHTML = `${sel ? `<h4>selected</h4><div class="selcard">${(() => { const p = UI2.parts(sel); return `<div>${p.status}</div><div class="muted" style="margin-top:3px">${[p.size, p.type, p.dataset && "dataset " + esc(p.dataset), p.count].filter(Boolean).join(" · ")}</div>`; })()}<div class="p" style="margin-top:4px">${esc(UI2.pathOf(sel))}</div>
         ${sel.kind === "folder" ? `<div style="margin-top:4px">${UI2.splitBar(sel.node.tot.byStatus, sel.node.tot.bytes, 200)}</div><button class="btn" id="opensel" style="margin-top:6px">open folder</button>` : ""}
         <a href="#" id="clrsel" style="margin-left:8px;font-size:11px">clear</a></div>` : ""}
       <h4>${esc(node.parent == null ? "/" : node.name)} · file types (logical)</h4>
@@ -199,7 +205,14 @@ function app(el, opts = {}) {
     svg.appendChild(g);
   };
   svg.onmouseleave = () => { svg.querySelector(".hl")?.remove(); hover = null; };
-  svg.onclick = (e) => { const r = hit(e); if (!r) return; o.selected = r.it; draw(); };
+  svg.onclick = (e) => {
+    const r = hit(e); if (!r) return; o.selected = r.it;
+    // reveal the selection in the tree: open its folder chain (and its type group)
+    const f = r.it.kind === "folder" ? r.it.node : r.it.parent;
+    if (f) for (const c of chain(f)) if (c !== r.it.node) open.add(c.id);
+    if (r.group || r.it.kind === "gfile") open.add(`g${r.it.parent.id}:${r.it.ext}`);
+    draw();
+  };
   svg.ondblclick = (e) => {
     const r = hit(e); if (!r) return;
     const target = r.it.kind === "folder" ? r.it.node : r.it.parent;
@@ -208,7 +221,8 @@ function app(el, opts = {}) {
     const c = chain(target); nav(c[c.indexOf(node) + 1] || target);
   };
   svg.oncontextmenu = (e) => { e.preventDefault(); if (node.parent != null) nav(M.nodes[node.parent]); };
-  el.querySelectorAll(".flt button").forEach((b) => b.onclick = () => { const f = b.dataset.f; o.filter.has(f) ? o.filter.delete(f) : o.filter.add(f); draw(); });
+  // empty filter = no filter (all shown, chips drawn on); first click narrows to one, later clicks add (round 2 feedback)
+  el.querySelectorAll(".flt button").forEach((b) => b.onclick = () => { const f = b.dataset.f; o.filter.has(f) ? o.filter.delete(f) : o.filter.add(f); if (o.filter.size === 4) o.filter.clear(); draw(); });
   el.querySelector('[data-t="cache"]').onclick = () => { o.hideCaches = !o.hideCaches; draw(); };
   el.querySelector('[data-t="color"]').onclick = () => { o.colorMode = o.colorMode === "status" ? "type" : "status"; draw(); };
   let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => UI2.render(svg, node, o, reg), 80); }).observe(svg);

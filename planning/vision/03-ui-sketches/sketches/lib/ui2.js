@@ -99,9 +99,11 @@ const UI2 = (() => {
       const p = o.scan.pending.get(node.id);
       if (p) its.push({ kind: "pending", name: "not walked yet", bytes: p, ext: "", status: node.own, parent: node });
       its = its.filter((i) => i.bytes > 0);
+      // "not walked yet" is pinned to the small/right end so it never swaps places mid-scan (round 2 feedback)
+      const pend = (i) => i.kind === "pending";
       if (o.scanOrder === "stable" && !o.scan.done.get(node.id))
-        its.sort((a, b) => (a.kind === "pending") - (b.kind === "pending") || (a.node ? firstSeen.get(a.node.id) : -1) - (b.node ? firstSeen.get(b.node.id) : -1));
-      else its.sort((a, b) => b.bytes - a.bytes);
+        its.sort((a, b) => pend(a) - pend(b) || (a.node ? firstSeen.get(a.node.id) : -1) - (b.node ? firstSeen.get(b.node.id) : -1));
+      else its.sort((a, b) => pend(a) - pend(b) || b.bytes - a.bytes);
     }
     return its;
   }
@@ -126,7 +128,7 @@ const UI2 = (() => {
 
     const visibleOp = (it) => {
       let op = 1;
-      if (o.filter && o.filter.size < 4 && it.kind !== "pending" && it.kind !== "hidden") {
+      if (o.filter && o.filter.size > 0 && it.kind !== "pending" && it.kind !== "hidden") {
         const any = statusSetOf(it).some((k) => o.filter.has(k));
         if (!any) op = 0.1;
       }
@@ -222,14 +224,23 @@ const UI2 = (() => {
     if (it.kind === "group" || it.kind === "tail") return `${base}/*.${it.ext}`;
     return `${base}/ (${it.name})`;
   }
-  function line2(it) {
-    const st = stOf(it), reps = repsOf(it);
-    const status = `${chip(st)} ${reps.length ? esc(reps.join(", ")) : "<span class='bad'>no replication</span>"}`;
-    const size = `${M.fmtBytes(it.bytes)}${it.partial ? " so far" : ""} logical`;
-    const type = it.kind === "folder" ? `mostly .${M.domExt(it.node)}` : it.kind === "pending" || it.kind === "hidden" ? it.name : `.${it.ext} · ${M.CATS[M.catOf(it.ext)].label}`;
-    const count = it.kind === "folder" ? `${M.fmtCount(it.node.tot.files)} files · ${M.fmtCount(it.node.tot.folders)} folders` : it.count ? `${M.fmtCount(it.count)} files` : it.kind === "pending" || it.kind === "hidden" ? "" : "1 file";
-    return [status, size, type, count].filter(Boolean).join(" <span class='m'>·</span> ");
+  function datasetOf(it) {
+    const n = it.kind === "folder" ? it.node : it.parent;
+    for (let c = n; c; c = c.parent == null ? null : M.nodes[c.parent]) { const d = M.datasets.find((x) => x.node === c && x.referenced > 0); if (d) return d; }
+    return null;
   }
+  function parts(it) {
+    const st = stOf(it), reps = repsOf(it);
+    return {
+      status: `${chip(st)} ${reps.length ? esc(reps.join(", ")) : "<span class='bad'>no replication</span>"}`,
+      size: `${M.fmtBytes(it.bytes)}${it.partial ? " so far" : ""} logical`,
+      type: it.kind === "folder" ? `mostly .${M.domExt(it.node)}` : it.kind === "pending" || it.kind === "hidden" ? it.name : `.${it.ext} · ${M.CATS[M.catOf(it.ext)].label}`,
+      count: it.kind === "folder" ? `${M.fmtCount(it.node.tot.files)} files · ${M.fmtCount(it.node.tot.folders)} folders` : it.count ? `${M.fmtCount(it.count)} files` : it.kind === "pending" || it.kind === "hidden" ? "" : "1 file",
+      dataset: datasetOf(it)?.name || "",
+    };
+  }
+  const dot = " <span class='m'>·</span> ";
+  function line2(it) { const p = parts(it); return [p.status, p.size, p.type, p.count].filter(Boolean).join(dot); }
 
   // ---------------------------------------------------------- middle-collapse breadcrumb (L3 feedback)
   function crumb(el, node, onNav) {
@@ -249,7 +260,7 @@ const UI2 = (() => {
 
   // mini map: crumb + map + readout
   function mini(el, start, o) {
-    o = { height: 380, hdrLevels: 2, filter: new Set(["both", "backup", "mirror", "none"]), ...o };
+    o = { height: 380, hdrLevels: 2, filter: new Set(), ...o };
     let node = M.byPath.get(start); const reg = [];
     el.classList.add("mini");
     el.innerHTML = `<div class="crumb"></div><svg></svg><div class="readout"><span class="m">hover</span></div>`;
@@ -263,5 +274,5 @@ const UI2 = (() => {
     return { set: (p) => { Object.assign(o, p); draw(); } };
   }
 
-  return { mini, render, itemsOf, splitBar, groupFiles, scanAt, crumb, line2, pathOf, chip, stOf, repsOf, statusSetOf, dsRoots, RANK };
+  return { mini, parts, datasetOf, render, itemsOf, splitBar, groupFiles, scanAt, crumb, line2, pathOf, chip, stOf, repsOf, statusSetOf, dsRoots, RANK };
 })();
