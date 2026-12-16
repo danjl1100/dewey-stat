@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Combined layout sketch</title>
+<link rel="stylesheet" href="lib/style.css">
+<script src="data.js"></script>
+<script src="lib/model.js"></script>
+<script src="lib/ui.js"></script>
+<script src="lib/ui2.js"></script>
+<style>
+  main { max-width: 1800px; }
+  .app { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .app .bar1 { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); background: #161a22; }
+  .app .bar1 .crumb { flex: 1 1 380px; }
+  .app .cols { display: grid; grid-template-columns: 330px minmax(0, 1fr) 290px; min-height: 0; }
+  .app.notree .cols { grid-template-columns: minmax(0, 1fr) 290px; }
+  .app.notree .tree { display: none; }
+  .app .tree { border-right: 1px solid var(--line); overflow: auto; font-size: 12.5px; }
+  .app .center { padding: 8px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .app .side { border-left: 1px solid var(--line); padding: 8px 10px; overflow: auto; font-size: 12px; }
+  .app svg { display: block; width: 100%; background: #0c0e13; border-radius: 4px; cursor: pointer; user-select: none; }
+  .app svg text { font: 11px system-ui, sans-serif; fill: #0b0d12; pointer-events: none; }
+  .app svg text.hd { fill: #c9cfdb; font-size: 10.5px; }
+  .chips { display: flex; gap: 4px; align-items: center; font-size: 12px; flex-wrap: wrap; }
+  .chips button { display: inline-flex; gap: 5px; align-items: center; background: transparent; border: 1px solid var(--line); color: var(--muted); border-radius: 12px; padding: 1px 9px; font: inherit; cursor: pointer; }
+  .chips button .sw { margin: 0; }
+  .chips button.on { color: var(--text); border-color: #8b93a5; background: #ffffff0d; }
+  .chips button:not(.on) .sw { opacity: .3; }
+  .tree table { border-collapse: collapse; width: 100%; }
+  .tree th { position: sticky; top: 0; z-index: 1; background: var(--panel); color: var(--muted); font-weight: 600; font-size: 11px; text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); cursor: pointer; white-space: nowrap; }
+  .tree td { padding: 2px 6px; white-space: nowrap; }
+  .tree td.n { text-align: right; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .tree tr.r { cursor: pointer; }
+  .tree tr.r:hover td { background: #ffffff0a; }
+  .tree tr.cur td { background: #8ab4ff1f; }
+  .tree tr.sel td { background: #ffd8662a; }
+  .tree tr.dim { opacity: .35; }
+  .tree .nmcell { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+  .tree .tw { display: inline-block; width: 12px; color: var(--muted); }
+  .readout { white-space: normal; }
+  .side h4 { margin: 10px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+  .side h4:first-child { margin-top: 2px; }
+  .side table { width: 100%; border-collapse: collapse; }
+  .side td { padding: 1px 3px; white-space: nowrap; }
+  .side td.n { text-align: right; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .side tr.hov { cursor: pointer; }
+  .side tr.hov:hover td, .side tr.on td { background: #ffffff10; }
+  .selcard { background: #ffd86612; border: 1px solid #ffd86655; border-radius: 6px; padding: 6px 8px; }
+  .selcard .p { font-family: var(--mono); font-size: 11.5px; word-break: break-all; }
+  .demo { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 12.5px; margin: 6px 0 10px; padding: 6px 10px; border: 1px dashed var(--line); border-radius: 6px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Round 2: combined layout</h1>
+<p class="lead">The round 1 picks in one page (<a href="../round1-feedback.md">feedback</a>):
+an expandable tree on the left (L1-A, quieter), a treemap nested to files with headers only for the first two levels (T1), status as texture with four combinable filters (T2),
+a readout with status first (T3), the side panel (T4), type groups that open into their files (T5, L4), a middle-collapse breadcrumb (L3) and split status bars with a minimum width (L2).
+<b>Click</b> selects anything, file or folder. <b>Double-click</b> or a tree row opens a folder. <b>Right-click</b> goes up.</p>
+
+<h2><span class="q">R2-A</span>Full layout</h2>
+<div class="demo">first-scan simulation: <button class="btn" id="play">▶ play</button><input type="range" id="T" min="0" max="100" value="100" style="width:240px"><span class="mono" id="Tl">done</span>
+  <span>order while walking:</span><span class="chips" id="ord"><button data-o="live" class="on">live (by size)</button><button data-o="stable">stable (by discovery)</button></span>
+  <span style="margin-left:auto"><button class="btn" id="treeT">hide tree</button></span></div>
+<div id="app"></div>
+
+<h2><span class="q">R2-B</span>Inside a dataset during the first scan (T7 open question)</h2>
+<p class="note">Dataset frames are exact from the start (<code>zfs list</code>). Below that, folder sizes are unknown until walked, so they appear small and grow. <b>Live</b> re-sorts by size on every update, so a large folder rises to the top-left as it is discovered.
+<b>Stable</b> keeps folders in discovery order while their parent is still walking, then sorts once when it completes. That's less motion, but the layout is wrong until then.
+Both start at <code>/tank/media</code>. Drag or play.</p>
+<div class="demo"><button class="btn" id="play2">▶ play</button><input type="range" id="T2" min="0" max="100" value="12" style="width:320px"><span class="mono" id="T2l">12%</span></div>
+<div class="variants" id="r2b"></div>
+
+<h2><span class="q">R2-C</span>Files inside type groups (T5 open question)</h2>
+<p class="note">A group frame (\"31k × .jpg\") holds its 40 largest files as rectangles, plus one block for the rest, banded by file-size decade (lighter = smaller).
+How deep files can be drawn depends only on pixels: every file in the index has a size, and the renderer stops at about 1px.
+Per-file sizes in these groups are synthesized; the sample index aggregates wide folders.</p>
+<div class="variants" id="r2c"></div>
+</main>
+<script>
+UI.siteHeader("layout.html");
+const $ = (id) => document.getElementById(id);
+const S = M.STATUS;
+const FILTERS = [["both", "mirrored + backed up"], ["backup", "backup only"], ["mirror", "mirror only"], ["none", "unprotected"]];
+
+function app(el, opts = {}) {
+  const o = { height: 600, hdrLevels: 2, filter: new Set(["both", "backup", "mirror", "none"]), hideCaches: false, colorMode: "type", scanOrder: "live", ...opts };
+  let node = M.byPath.get(opts.start || "/tank"), hover = null;
+  const reg = [], open = new Set(), treeSort = { k: "bytes", d: -1 };
+  el.className = "app";
+  el.innerHTML = `<div class="bar1"><div class="crumb"></div>
+      <div class="chips flt"><span class="muted">show</span>${FILTERS.map(([k, l]) => `<button data-f="${k}" class="on"><span class="sw" style="background:${S[k].color}"></span>${l}</button>`).join("")}</div>
+      <div class="chips"><button data-t="cache">caches</button><button data-t="color">color: type</button></div></div>
+    <div class="cols"><div class="tree"></div><div class="center"><svg></svg><div class="readout"><span class="m">hover to read a path · click to select</span></div><div class="legend"></div></div><div class="side"></div></div>`;
+  const svg = el.querySelector("svg"), ro = el.querySelector(".readout"), side = el.querySelector(".side"), tree = el.querySelector(".tree"), cr = el.querySelector(".crumb");
+
+  const chain = (n) => { const c = []; for (let x = n; x; x = x.parent == null ? null : M.nodes[x.parent]) c.unshift(x); return c; };
+  const nav = (n) => { node = n; o.highlightExt = null; for (const c of chain(n)) open.add(c.id); draw(); };
+  const draw = () => {
+    UI2.render(svg, node, o, reg);
+    UI2.crumb(cr, node, nav);
+    drawSide(); drawTree(); drawLegend();
+    el.querySelectorAll(".flt button").forEach((b) => b.classList.toggle("on", o.filter.has(b.dataset.f)));
+    el.querySelector('[data-t="cache"]').classList.toggle("on", !o.hideCaches);
+    el.querySelector('[data-t="cache"]').textContent = o.hideCaches ? "caches hidden" : "caches shown";
+    el.querySelector('[data-t="color"]').textContent = o.colorMode === "status" ? "color: status" : "color: type";
+  };
+  const drawLegend = () => {
+    el.querySelector(".legend").innerHTML = `<div class="legend-inline">${o.colorMode === "status" ? Object.entries(S).map(([k, s]) => `<span><span class="sw" style="background:${s.color}"></span>${s.label}</span>`).join("") :
+      Object.values(M.CATS).map((c) => `<span><span class="sw" style="background:${c.color}"></span>${c.label}</span>`).join("") + `<span>· texture: <b>hatched</b> unprotected, <b>dotted</b> one kind only, plain both</span>`}</div>`;
+  };
+
+  // ---- tree (L1-A restrained, L2 split bar, L3 capped indent, L4 groups)
+  const matches = (n) => M.STATUS_KEYS.some((k) => o.filter.has(k) && n.tot.byStatus[k] > 0) && (!o.rep || n.tot.byRep[o.rep]);
+  const drawTree = () => {
+    const rows = [];
+    const sel = o.selected;
+    const selChain = new Set(sel ? chain(sel.kind === "folder" ? sel.node : sel.parent).map((c) => c.id) : []);
+    const walk = (n, depth) => {
+      let its = UI2.itemsOf(n, o);
+      if (treeSort.k === "name") its = [...its].sort((a, b) => treeSort.d * (a.name < b.name ? 1 : -1));
+      else if (treeSort.k === "files") its = [...its].sort((a, b) => treeSort.d * -(((a.node?.tot.files) || a.count || 1) - ((b.node?.tot.files) || b.count || 1)));
+      const shown = its.filter((it, i) => i < 40 || (it.kind === "folder" && open.has(it.node.id)));
+      for (const it of shown) {
+        const isF = it.kind === "folder", isG = it.kind === "group", gid = isG ? `g${it.parent.id}:${it.ext}` : null;
+        const op = isF ? open.has(it.node.id) : isG ? open.has(gid) : false;
+        const ind = Math.min(depth, 8) * 12, deep = depth > 8 ? `<span class="muted">↳${depth} </span>` : "";
+        const share = M.pct(it.bytes, n === node ? (UI2.itemsOf(n, o).reduce((a, i) => a + i.bytes, 0)) : (o.scan ? o.scan.disp.get(n.id) : n.tot.bytes) || 1);
+        const cls = [isF || isG ? "r" : "", isF && it.node === node ? "cur" : "", isF && sel && selChain.has(it.node.id) && sel.kind === "folder" && sel.node === it.node ? "sel" : "", !isF && sel && sel === it ? "sel" : "",
+          isF && !matches(it.node) ? "dim" : !isF && !o.filter.has(it.status) ? "dim" : ""].join(" ");
+        const stat = isF ? UI2.splitBar(it.node.tot.byStatus, it.node.tot.bytes) : `<div class="mix" style="width:64px"><i style="width:100%;background:${S[it.status]?.color || "#444"}"></i></div>`;
+        rows.push(`<tr class="${cls}" ${isF ? `data-id="${it.node.id}"` : isG ? `data-g="${gid}"` : ""}><td class="nmcell" style="padding-left:${6 + ind}px;background:linear-gradient(to right,#8ab4ff1c ${Math.min(100, share).toFixed(1)}%,transparent ${Math.min(100, share).toFixed(1)}%)">${deep}<span class="tw">${isF && it.node.children.length + it.node.files.length + it.node.rest.length ? (op ? "▾" : "▸") : isG ? (op ? "▾" : "▸") : ""}</span>${isG ? "≡ " : isF ? "" : '<span class="muted">· </span>'}${esc(it.name)}${isF ? "/" : ""}${it.partial ? " …" : ""}</td>
+          <td class="n">${M.fmtBytes(it.bytes)}</td><td class="n">${isF ? M.fmtCount(it.node.tot.files) : it.count ? M.fmtCount(it.count) : ""}</td><td>${stat}</td></tr>`);
+        if (isF && op) walk(it.node, depth + 1);
+        if (isG && op) {
+          const g = UI2.groupFiles(it);
+          for (const f of g.top.slice(0, 20)) rows.push(`<tr><td class="nmcell" style="padding-left:${6 + Math.min(depth + 1, 8) * 12 + 12}px"><span class="muted">· </span>${esc(f.name)}</td><td class="n">${M.fmtBytes(f.bytes)}</td><td></td><td></td></tr>`);
+          const restN = it.count - 20, restB = it.bytes - g.top.slice(0, 20).reduce((a, f) => a + f.bytes, 0);
+          if (restN > 0) rows.push(`<tr><td class="muted" style="padding-left:${6 + Math.min(depth + 1, 8) * 12 + 12}px">… ${M.fmtCount(restN)} more .${esc(it.ext)}</td><td class="n">${M.fmtBytes(restB)}</td><td></td><td></td></tr>`);
+        }
+      }
+      if (its.length > shown.length) { const rest = its.filter((i) => !shown.includes(i)); rows.push(`<tr><td class="muted" style="padding-left:${18 + Math.min(depth, 8) * 12}px">… ${rest.length} more</td><td class="n">${M.fmtBytes(rest.reduce((a, i) => a + i.bytes, 0))}</td><td></td><td></td></tr>`); }
+    };
+    open.add(0);
+    walk(M.root(), 0);
+    const arrow = (k) => treeSort.k === k ? (treeSort.d < 0 ? " ▼" : " ▲") : "";
+    const keep = tree.scrollTop;
+    tree.innerHTML = `<table><tr><th data-s="name">name${arrow("name")}</th><th data-s="bytes" style="text-align:right">logical${arrow("bytes")}</th><th data-s="files" style="text-align:right">files${arrow("files")}</th><th>protection</th></tr>${rows.join("")}</table>`;
+    tree.scrollTop = keep;
+    tree.querySelectorAll("th[data-s]").forEach((th) => th.onclick = () => { if (treeSort.k === th.dataset.s) treeSort.d = -treeSort.d; else { treeSort.k = th.dataset.s; treeSort.d = -1; } drawTree(); });
+    tree.querySelectorAll("tr[data-id]").forEach((tr) => tr.onclick = () => {
+      const n = M.nodes[+tr.dataset.id];
+      if (n === node && open.has(n.id)) { open.delete(n.id); drawTree(); return; }
+      open.add(n.id); nav(n);
+    });
+    tree.querySelectorAll("tr[data-g]").forEach((tr) => tr.onclick = () => { const g = tr.dataset.g; open.has(g) ? open.delete(g) : open.add(g); drawTree(); });
+    const cur = tree.querySelector("tr.cur"); if (cur && (cur.offsetTop < tree.scrollTop || cur.offsetTop > tree.scrollTop + tree.clientHeight - 40)) tree.scrollTop = cur.offsetTop - 80;
+  };
+
+  // ---- side panel (T4-A + selection)
+  const drawSide = () => {
+    const t = node.tot, sel = o.selected;
+    const ds = [...chain(node)].reverse().map((c) => M.datasets.find((d) => d.node === c && d.referenced > 0)).find(Boolean);
+    const ents = Object.entries(t.byExt).sort((a, b) => b[1].bytes - a[1].bytes), top = ents.slice(0, 9), maxB = top[0]?.[1].bytes || 1;
+    side.innerHTML = `${sel ? `<h4>selected</h4><div class="selcard"><div class="p">${esc(UI2.pathOf(sel))}</div><div style="margin-top:3px">${UI2.line2(sel)}</div>
+        ${sel.kind === "folder" ? `<div style="margin-top:4px">${UI2.splitBar(sel.node.tot.byStatus, sel.node.tot.bytes, 200)}</div><button class="btn" id="opensel" style="margin-top:6px">open folder</button>` : ""}
+        <a href="#" id="clrsel" style="margin-left:8px;font-size:11px">clear</a></div>` : ""}
+      <h4>${esc(node.parent == null ? "/" : node.name)} · file types (logical)</h4>
+      <table>${top.map(([e, v]) => `<tr class="hov" data-ext="${esc(e)}"><td><span class="sw" style="background:${M.colorOf(e, "ext")}"></span>.${esc(e)}</td><td style="width:35%"><div class="bar"><i style="width:${(100 * v.bytes / maxB).toFixed(1)}%;background:${M.colorOf(e, "ext")}"></i></div></td><td class="n">${M.fmtBytes(v.bytes)}</td><td class="n">${M.fmtCount(v.count)}</td></tr>`).join("")}
+        ${ents.length > 9 ? `<tr><td class="muted">${ents.length - 9} more</td><td></td><td class="n">${M.fmtBytes(ents.slice(9).reduce((a, x) => a + x[1].bytes, 0))}</td><td class="n">${M.fmtCount(ents.slice(9).reduce((a, x) => a + x[1].count, 0))}</td></tr>` : ""}</table>
+      <h4>protection</h4>${UI2.splitBar(t.byStatus, t.bytes, 268)}
+      <table style="margin-top:3px">${FILTERS.map(([k, l]) => `<tr><td><span class="sw" style="background:${S[k].color}"></span>${l}</td><td class="n">${M.fmtBytes(t.byStatus[k])}</td><td class="n">${M.pct(t.byStatus[k], t.bytes).toFixed(1)}%</td></tr>`).join("")}</table>
+      <h4>replications <span style="text-transform:none;letter-spacing:0">(click to highlight)</span></h4>
+      <table>${M.D.replications.map((r) => `<tr class="hov ${o.rep === r.name ? "on" : ""}" data-rep="${esc(r.name)}" title="${esc(r.description)}"><td>${esc(r.name)} <span class="muted">${r.kind}</span></td><td class="n">${M.fmtBytes(t.byRep[r.name] || 0)}</td></tr>`).join("")}</table>
+      ${M.missing.length ? `<div class="bad" style="margin-top:3px">⚠ ${M.missing.length} config path not in index · <a href="replications.html">replications</a></div>` : ""}
+      ${ds ? `<h4>dataset ${esc(ds.name)}</h4><table><tr><td>referenced (zfs list)</td><td class="n">${M.fmtBytes(ds.referenced)}</td></tr><tr><td>walked</td><td class="n">${M.fmtBytes(ds.walked)}</td></tr>
+        ${ds.hidden ? `<tr><td class="warn">unreadable (estimate)</td><td class="n">${M.fmtBytes(ds.hidden)}</td></tr>` : ""}<tr><td>held only by snapshots</td><td class="n">${M.fmtBytes(ds.usedbysnapshots)}</td></tr><tr><td>written since last snapshot</td><td class="n">${M.fmtBytes(ds.written)}</td></tr></table>` : ""}
+      ${t.cacheBytes ? `<h4>caches</h4><div class="muted">${M.fmtBytes(t.cacheBytes)} in ${M.fmtCount(t.cacheFiles)} files, ${o.hideCaches ? "hidden" : "shown"}</div>` : ""}`;
+    side.querySelectorAll("tr[data-ext]").forEach((tr) => {
+      tr.onmouseenter = () => { o.highlightExt = tr.dataset.ext; UI2.render(svg, node, o, reg); };
+      tr.onmouseleave = () => { o.highlightExt = null; UI2.render(svg, node, o, reg); };
+    });
+    side.querySelectorAll("tr[data-rep]").forEach((tr) => tr.onclick = () => { o.rep = o.rep === tr.dataset.rep ? null : tr.dataset.rep; draw(); });
+    side.querySelector("#opensel")?.addEventListener("click", () => { const n = o.selected.node; o.selected = null; nav(n); });
+    side.querySelector("#clrsel")?.addEventListener("click", (e) => { e.preventDefault(); o.selected = null; draw(); });
+  };
+
+  // ---- map interaction
+  const hit = (e) => { const k = e.target.getAttribute && e.target.getAttribute("data-k"); return k == null ? null : reg[+k]; };
+  svg.onmousemove = (e) => {
+    const r = hit(e); if (!r || r === hover) return; hover = r;
+    ro.innerHTML = `<div class="p">${esc(UI2.pathOf(r.it))}</div><div class="m" style="margin-top:2px">${UI2.line2(r.it)}</div>`;
+    svg.querySelector(".hl")?.remove();
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("class", "hl"); g.setAttribute("pointer-events", "none");
+    const anc = reg.filter((q) => q.level < r.level && (q.it.kind === "folder" || q.it.kind === "group") && r.r.x >= q.r.x - .1 && r.r.y >= q.r.y - .1 && r.r.x + r.r.w <= q.r.x + q.r.w + .1 && r.r.y + r.r.h <= q.r.y + q.r.h + .1);
+    for (const q of [...anc, r]) g.innerHTML += `<rect x="${q.r.x + .5}" y="${q.r.y + .5}" width="${Math.max(0, q.r.w - 1)}" height="${Math.max(0, q.r.h - 1)}" fill="none" stroke="#fff" stroke-width="${q === r ? 2 : 1}" stroke-opacity="${q === r ? 1 : .5}"/>`;
+    svg.appendChild(g);
+  };
+  svg.onmouseleave = () => { svg.querySelector(".hl")?.remove(); hover = null; };
+  svg.onclick = (e) => { const r = hit(e); if (!r) return; o.selected = r.it; draw(); };
+  svg.ondblclick = (e) => {
+    const r = hit(e); if (!r) return;
+    const target = r.it.kind === "folder" ? r.it.node : r.it.parent;
+    if (!target || target === node) return;
+    // open one level below the current folder, towards the target
+    const c = chain(target); nav(c[c.indexOf(node) + 1] || target);
+  };
+  svg.oncontextmenu = (e) => { e.preventDefault(); if (node.parent != null) nav(M.nodes[node.parent]); };
+  el.querySelectorAll(".flt button").forEach((b) => b.onclick = () => { const f = b.dataset.f; o.filter.has(f) ? o.filter.delete(f) : o.filter.add(f); draw(); });
+  el.querySelector('[data-t="cache"]').onclick = () => { o.hideCaches = !o.hideCaches; draw(); };
+  el.querySelector('[data-t="color"]').onclick = () => { o.colorMode = o.colorMode === "status" ? "type" : "status"; draw(); };
+  let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => UI2.render(svg, node, o, reg), 80); }).observe(svg);
+  tree.style.maxHeight = (o.height + 90) + "px";
+  nav(node);
+  return { set: (p) => { Object.assign(o, p); draw(); }, el, nav };
+}
+
+// ---------------------------------------------------------------- R2-A
+const A = app($("app"), { start: "/tank" });
+let playing = null;
+const setT = (v) => { $("T").value = v; $("Tl").textContent = v >= 100 ? "done" : v + "%"; A.set({ scan: UI2.scanAt(v / 100) }); };
+$("T").oninput = () => setT(+$("T").value);
+$("play").onclick = () => {
+  if (playing) { clearInterval(playing); playing = null; $("play").textContent = "▶ play"; return; }
+  let v = +$("T").value >= 100 ? 0 : +$("T").value; $("play").textContent = "❚❚ pause";
+  playing = setInterval(() => { v = Math.min(100, v + 1); setT(v); if (v >= 100) { clearInterval(playing); playing = null; $("play").textContent = "▶ play"; } }, 180);
+};
+$("ord").querySelectorAll("button").forEach((b) => b.onclick = () => { $("ord").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); A.set({ scanOrder: b.dataset.o }); });
+$("treeT").onclick = () => { A.el.classList.toggle("notree"); $("treeT").textContent = A.el.classList.contains("notree") ? "show tree" : "hide tree"; };
+
+const mini = UI2.mini;
+
+// ---------------------------------------------------------------- R2-B
+const live = mini(UI.variant($("r2b"), "R2-B1", "Live: always sorted by size", "Folders re-sort on every update. The layout is always right for the bytes seen so far, but rectangles jump.", ["the biggest folder is always top-left", "matches the finished view"], ["motion while reading"]), "/tank/media", { scanOrder: "live" });
+const stable = mini(UI.variant($("r2b"), "R2-B2", "Stable: discovery order until complete", "Folders keep their position while the parent is walking and only grow. One reorder when the parent completes.", ["calm; things stay where you saw them"], ["a large late folder sits bottom-right until done", "one big jump at completion"]), "/tank/media", { scanOrder: "stable" });
+let playing2 = null;
+const setT2 = (v) => { $("T2").value = v; $("T2l").textContent = v >= 100 ? "done" : v + "%"; const s = UI2.scanAt(v / 100); live.set({ scan: s }); stable.set({ scan: s }); };
+$("T2").oninput = () => setT2(+$("T2").value);
+$("play2").onclick = () => {
+  if (playing2) { clearInterval(playing2); playing2 = null; $("play2").textContent = "▶ play"; return; }
+  let v = +$("T2").value >= 100 ? 0 : +$("T2").value; $("play2").textContent = "❚❚ pause";
+  playing2 = setInterval(() => { v = Math.min(100, v + 1); setT2(v); if (v >= 100) { clearInterval(playing2); playing2 = null; $("play2").textContent = "▶ play"; } }, 160);
+};
+setT2(12);
+
+// ---------------------------------------------------------------- R2-C
+mini(UI.variant($("r2c"), "R2-C1", "Photo inbox: 42k loose files", "Three type groups; each shows its largest files and a banded tail.", [], []), "/tank/photos/upload-inbox", { hdrLevels: 1 });
+mini(UI.variant($("r2c"), "R2-C2", "Mail spool: 104k small files", "One group of extensionless files. Fairly even sizes, so the tail dominates.", [], []), "/var/lib/mail-spool/cur", { hdrLevels: 1 });
+</script>
+</body>
+</html>
