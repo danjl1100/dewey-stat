@@ -42,3 +42,21 @@ Before writing the skeleton, agree with the user on:
 - likely in later slice, add ability to combine offline scans from multiple hosts (e.g. for comparison against kopia snapshot list --all, which shows snapshots from several hosts)
 	- no change to scope as far expected sizes though: users combining several large hosts will reasonably expect render slowdowns and ballooning index sizes as downsides
 - the HTML/CSS/JS for 03-ui-sketches was a quick sketch. Need to consider ideas for how to structure the UI code so it is also human maintainable from the first slice.  Weighing something organized like svelte against the extra dependencies it may require
+
+## Decisions
+Agreed with the user:
+- Sharing (SC6, SC7): the index file is the only channel. `scan` appends about once a second and `serve` follows the file. A rescan appends records that replace one folder. One writer at a time, by file lock. Rejected: `serve` owning the scan (a separate `scan` couldn't be watched), and a socket (two data paths to keep consistent).
+- Index format: a custom append-only log of compressed, checksummed blocks. Rejected: SQLite (probably larger, side files make copying mid-scan awkward) and whole-file snapshots (every publish rewrites everything).
+- UI: Svelte, TypeScript and Vite. The treemap is plain TypeScript on a canvas. Built assets are not in git: `cargo xtask web` or a nix derivation builds them, and `build.rs` embeds them. Without node, debug builds get a placeholder and release builds fail.
+- License: GPL-3.0-or-later, as in soundbox-iii. AGPL's hosting clause matters little for a localhost tool.
+
+Made by the executor, open to review:
+- A full scan writes `<index>.partial` and renames it when done. An interrupted rescan changes nothing. So neither can damage a good index.
+- Hardlinks are deduplicated when the index is loaded, not during the walk, so a rescan can't lose the only counted link.
+- The server prunes by map size in pixels, and the browser does the rectangle layout.
+- One TOML file holds both `[scan]` and `[[replication]]`. Only its types and parsing are implemented.
+- `serve` rejects foreign `Host` headers, because any website could otherwise reach the index through DNS rebinding.
+- One library crate plus `xtask`. Splitting the pure modules into crates can wait until build times or misuse call for it.
+- Dependencies are limited to `clap`, `eyre`, `serde` and `toml`. The HTTP server, compression, checksum and file watching libraries are left to the tasks that need them.
+- TypeScript 6, because svelte-check's support for 7 is experimental.
+- The requirements in the crate docs carry one-line story summaries, because code docs don't cite `planning/`. No requirement changed in meaning.
