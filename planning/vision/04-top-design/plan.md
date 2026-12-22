@@ -22,3 +22,6 @@ Base decisions on the requirements and first slice from [[vision/02-top-requirem
 - test organization could separate between test capabilities/types. maybe filesystem (snapshot events generation), pure (event collecting, ui presentation), and then end to end (filesystem to the user view)
 - if A1 holds, the split between scanner and viewer, and the portable index between them, is probably the main boundary. The index format is worth a doc comment of its own.
 - the path → protection model from 02 is the core domain logic and should be pure and testable without a filesystem.
+- likely in later slice, add ability to combine offline scans from multiple hosts (e.g. for comparison against kopia snapshot list --all, which shows snapshots from several hosts)
+	- no change to scope as far expected sizes though: users combining several large hosts will reasonably expect render slowdowns and ballooning index sizes as downsides
+- the HTML/CSS/JS for 03-ui-sketches was a quick sketch. Need to consider ideas for how to structure the UI code so it is also human maintainable from the first slice.  Weighing something organized like svelte against the extra dependencies it may require
