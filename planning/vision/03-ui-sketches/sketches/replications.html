@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replications view sketch</title>
+<link rel="stylesheet" href="lib/style.css">
+<script src="data.js"></script>
+<script src="lib/model.js"></script>
+<script src="lib/ui.js"></script>
+<script src="lib/ui2.js"></script>
+<style>
+  main { max-width: 1600px; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 1000px) { .two { grid-template-columns: 1fr; } }
+  tr.on td { background: #8ab4ff1c; }
+  .gutter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 32%); font: 12px/1.5 var(--mono); background: #0c0e13; border: 1px solid var(--line); border-radius: 6px; overflow: auto; }
+  .gutter > div { padding: 0 8px; white-space: pre; }
+  .gutter .g { border-left: 1px solid var(--line); color: var(--muted); }
+  .why { color: var(--muted); font-size: 12px; white-space: normal; }
+</style>
+</head>
+<body>
+<main>
+<h1>Round 2: replications view (M1–M3, MP1–MP6)</h1>
+<p class="lead">The protection map as its own view: what each replication covers, how many copies each byte has, what's unprotected and <b>why</b>, and the live config check (O2-C).
+Selecting a replication highlights its coverage in the map.</p>
+
+<h2><span class="q">RV1</span>Replications</h2>
+<div class="two">
+  <div class="variant"><table class="grid" id="reps"></table><div id="detail" style="margin-top:10px"></div></div>
+  <div class="variant"><div class="vdesc" id="maplbl"></div><div id="map"></div></div>
+</div>
+
+<h2><span class="q">RV2</span>Copies per byte</h2>
+<p class="note">Every walked byte, grouped by the set of replications that cover it. Answers "what has only one copy" (mirrors don't protect against deletion, so they are listed apart).</p>
+<div class="variant"><table class="grid" id="combos"></table></div>
+
+<h2><span class="q">RV3</span>Largest unprotected folders, with the reason</h2>
+<p class="note">Each row is the top folder of an unprotected subtree. "Why" names the rule that decided it for each replication: excluded by a rule, a cache skipped, or no rule matches.</p>
+<div class="variant"><table class="grid" id="unprot"></table></div>
+
+<h2><span class="q">RV4</span>Config check (from O2-C)</h2>
+<div class="variant" id="cfg"></div>
+</main>
+<script>
+UI.siteHeader("replications.html");
+const $ = (id) => document.getElementById(id);
+const D = M.D, S = M.STATUS, R = M.root();
+const KIND = { mirror: "#f0b429", backup: "#4aa3ff" };
+const kchip = (k) => `<span class="chip" style="background:${KIND[k]}">${k}</span>`;
+const under = (p, rule) => p === rule || p.startsWith(rule + "/");
+
+// ---------------------------------------------------------------- RV1
+let sel = null;
+const map = UI2.mini($("map"), "/tank", { height: 420, hdrLevels: 2 });
+function drawReps() {
+  $("reps").innerHTML = `<tr><th>replication</th><th>kind</th><th>covers</th><th>rules</th><th>problems</th></tr>` + D.replications.map((r) => {
+    const miss = M.missing.filter((m) => m.rep === r.name);
+    return `<tr class="click ${sel === r.name ? "on" : ""}" data-r="${r.name}"><td><b>${r.name}</b><div class="why">${r.description}</div></td><td>${kchip(r.kind)}</td>
+      <td class="n">${M.fmtBytes(R.tot.byRep[r.name] || 0)}<div class="why">${M.pct(R.tot.byRep[r.name] || 0, R.tot.bytes).toFixed(0)}% of walked</div></td>
+      <td class="n">${r.include.length} in · ${r.exclude.length} out</td><td>${miss.length ? `<span class="bad">⚠ ${miss.length} path not in index</span>` : '<span class="good">✓</span>'}</td></tr>`;
+  }).join("");
+  $("reps").querySelectorAll("tr[data-r]").forEach((tr) => tr.onclick = () => { sel = sel === tr.dataset.r ? null : tr.dataset.r; drawReps(); });
+  const r = D.replications.find((x) => x.name === sel);
+  map.set({ rep: sel });
+  $("maplbl").innerHTML = sel ? `<b>${sel}</b>: covered at full color, everything else faded` : "Select a replication to highlight its coverage.";
+  $("detail").innerHTML = r ? `<table class="grid"><tr><th>rule</th><th>path</th><th>size</th><th></th></tr>
+    ${[...r.include.map((p) => ["include", p]), ...r.exclude.map((p) => ["exclude", p])].map(([k, p]) => { const n = M.byPath.get(p);
+      return `<tr><td class="${k === "include" ? "good" : "warn"}">${k}</td><td class="mono">${p}</td><td class="n">${n ? M.fmtBytes(n.tot.bytes) : "–"}</td><td>${n ? "" : '<span class="bad">not in index</span>'}</td></tr>`; }).join("")}
+    <tr><td class="muted">caches</td><td colspan="3" class="muted">${r.skip_caches ? `skipped: ${M.fmtBytes(r.include.reduce((a, p) => a + (M.byPath.get(p)?.tot.cacheBytes || 0), 0))} inside its includes` : "included like any other data"}</td></tr></table>` : "";
+}
+drawReps();
+
+// ---------------------------------------------------------------- RV2 combinations of replications per byte
+{
+  const combos = new Map();
+  for (const n of M.nodes) {
+    const b = n.files.reduce((a, f) => a + f.bytes, 0) + n.rest.reduce((a, g) => a + g.bytes, 0);
+    if (!b) continue;
+    const key = [...n.reps].sort().join(" + ") || "(none)";
+    combos.set(key, (combos.get(key) || 0) + b);
+  }
+  const rows = [...combos.entries()].sort((a, b) => b[1] - a[1]), max = rows[0][1];
+  const kinds = (key) => key === "(none)" ? [] : key.split(" + ").map((nm) => D.replications.find((r) => r.name === nm).kind);
+  $("combos").innerHTML = `<tr><th>covered by</th><th>backups</th><th>mirrors</th><th></th><th>logical</th><th>share</th></tr>` + rows.map(([k, b]) => {
+    const ks = kinds(k), nb = ks.filter((x) => x === "backup").length, nm = ks.filter((x) => x === "mirror").length;
+    const st = nb && nm ? "both" : nb ? "backup" : nm ? "mirror" : "none";
+    return `<tr><td>${k === "(none)" ? '<span class="bad">nothing</span>' : k}</td><td class="n">${nb}</td><td class="n">${nm}</td>
+      <td style="width:35%"><div class="bar"><i style="width:${(100 * b / max).toFixed(1)}%;background:${S[st].color}"></i></div></td><td class="n">${M.fmtBytes(b)}</td><td class="n">${M.pct(b, R.tot.bytes).toFixed(1)}%</td></tr>`;
+  }).join("");
+}
+
+// ---------------------------------------------------------------- RV3 unprotected subtrees with reasons
+{
+  const tops = M.nodes.filter((n) => n.status === "none" && n.tot.bytes > 0 && (n.parent == null || M.nodes[n.parent].status !== "none")).sort((a, b) => b.tot.bytes - a.tot.bytes).slice(0, 14);
+  const reason = (n, r) => {
+    let best = null;
+    for (const p of r.include) if (under(n.path, p) && (!best || p.length > best.p.length)) best = { k: "include", p };
+    for (const p of r.exclude) if (under(n.path, p) && (!best || p.length > best.p.length)) best = { k: "exclude", p };
+    if (best?.k === "include" && r.skip_caches && M.inCache(n)) return `cache, skipped`;
+    if (best?.k === "exclude") return `excluded by <code>${best.p}</code>`;
+    if (best?.k === "include") return "included";
+    // nearest include rule that is close: below this folder?
+    const inside = r.include.filter((p) => under(p, n.path));
+    return inside.length ? `no rule here (includes ${inside.length} path${inside.length > 1 ? "s" : ""} below)` : "no rule";
+  };
+  $("unprot").innerHTML = `<tr><th>folder</th><th>logical</th><th>files</th><th>types</th>${D.replications.map((r) => `<th>${r.name}</th>`).join("")}</tr>` + tops.map((n) => {
+    const t = Object.entries(n.tot.byExt).sort((a, b) => b[1].bytes - a[1].bytes).slice(0, 2).map(([e]) => e === "<none>" ? "(no ext)" : "." + e).join(" ");
+    return `<tr><td class="mono">${n.path}${n.unreadable ? ' <span class="warn">(unreadable)</span>' : ""}</td><td class="n">${M.fmtBytes(n.tot.bytes)}</td><td class="n">${M.fmtCount(n.tot.files)}</td><td class="muted">${t}</td>
+      ${D.replications.map((r) => `<td class="why">${reason(n, r)}</td>`).join("")}</tr>`;
+  }).join("");
+}
+
+// ---------------------------------------------------------------- RV4 annotated config
+{
+  const lines = D.replications_toml.split("\n");
+  let rep = null;
+  const ann = lines.map((l) => {
+    const nm = l.match(/^name = "(.+)"/); if (nm) { rep = D.replications.find((r) => r.name === nm[1]); return `<span class="good">✓ covers ${M.fmtBytes(R.tot.byRep[rep.name] || 0)}</span>`; }
+    if (/^(include|exclude) =/.test(l) && rep) {
+      const ps = [...l.matchAll(/"([^"]+)"/g)].map((m) => m[1]), miss = ps.filter((p) => !M.byPath.has(p));
+      if (miss.length) return `<span class="bad">⚠ not in index: ${miss.join(", ")}</span>`;
+      return `<span class="muted">${ps.length} paths, ${M.fmtBytes(ps.reduce((a, p) => a + M.byPath.get(p).tot.bytes, 0))}</span>`;
+    }
+    if (/^skip_caches = true/.test(l) && rep) { const c = rep.include.reduce((a, p) => a + (M.byPath.get(p)?.tot.cacheBytes || 0), 0); return c ? `<span class="muted">skips ${M.fmtBytes(c)} of caches</span>` : ""; }
+    return "";
+  });
+  $("cfg").innerHTML = `<div class="muted mono" style="margin-bottom:4px">~/infra/dewey/replications.toml · watching · saved 12 s ago</div><div class="gutter">${lines.map((l, i) => `<div>${esc(l) || " "}</div><div class="g">${ann[i] || " "}</div>`).join("")}</div>
+    <p class="bad" style="font-size:12px;margin:6px 0 0">1 problem: <code>/tank/home/alice/Documnets</code> (milton-syncoid) does not exist. Did you mean <code>/tank/home/alice/Documents</code>?</p>
+    <p class="note" style="font-size:12px">Follow-up from round 1: an optional in-UI editor here (conflicts with G6 as written).</p>`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treemap sketches</title>
+<link rel="stylesheet" href="lib/style.css">
+<script src="data.js"></script>
+<script src="lib/model.js"></script>
+<script src="lib/ui.js"></script>
+</head>
+<body>
+<main>
+<h1>Treemap view (UI1–UI8)</h1>
+<p class="lead">Each section is one design question. Variants change only that question; everything else stays at a neutral baseline
+(2 nesting levels, color by file-type category, breadcrumb + readout bar). All maps are live: hover for the path, click to drill in,
+right-click or the breadcrumb to go up. +/− notes are my first take, for you to argue with.</p>
+
+<h2><span class="q">T1</span>Nesting and what a folder's color means</h2>
+<p class="note">A folder holds many file types, so "color is file type" (UI1) needs a rule for folders. The plan asks for coherent nested rectangles; how deep should nesting go before a folder becomes a single block?</p>
+<div class="variants" id="t1"></div>
+
+<h2><span class="q">T2</span>Protection status next to file type (UI4, R4/R5)</h2>
+<p class="note">Status (mirrored, backed up, both, none, mixed) needs its own visual channel because hue is already file type. Start at <code>/tank</code>: media is mostly unprotected, photos mostly both, music mirror only, home mixed.</p>
+<div class="variants" id="t2"></div>
+
+<h2><span class="q">T3</span>Which path is this rectangle? (UI2, brainstorm "reactive element")</h2>
+<p class="note">All variants outline the hovered rectangle and its nested ancestors. They differ in where the path and details appear.</p>
+<div class="variants" id="t3"></div>
+
+<h2><span class="q">T4</span>Color key and stats block (UI3, UI8, MP6)</h2>
+<p class="note">Where the per-folder type breakdown, status totals and replication coverage live. Hover a type row in A to highlight it in the map.</p>
+<div class="variants wide" id="t4"></div>
+
+<h2><span class="q">T5</span>Loose files and very wide folders</h2>
+<p class="note">Folders can hold 10<sup>5</sup> entries (05 results). Shown at <code>/tank/photos</code>: <code>upload-inbox</code> holds 42k loose files and <code>thumbs</code> holds 1,152 tiny folders.
+Drill into <code>upload-inbox</code> and <code>/var/lib/mail-spool/cur</code> (104k files) via the breadcrumb root.</p>
+<div class="variants" id="t5"></div>
+
+<h2><span class="q">T6</span>Color palette: category, per-extension shade, or top-N</h2>
+<p class="note">The spike found ~284 distinct extensions per host. Shown at <code>/tank/home/alice</code>, where types are most mixed.</p>
+<div class="variants" id="t6"></div>
+
+<h2><span class="q">T7</span>Partial scan and hidden space (UI6, G5)</h2>
+<p class="note">During a scan, dataset totals are known at once from <code>zfs list</code>; walked folders fill in. Unreadable space is <code>referenced − walked</code> (05). Drag the slider to move through a simulated scan.</p>
+<div class="variants" id="t7"></div>
+</main>
+<script>
+UI.siteHeader("treemap.html");
+const $ = (id) => document.getElementById(id);
+
+// ---- T1
+UI.widget(UI.variant($("t1"), "T1-A", "Flat, one level", "Only the current folder's children. <b>Each folder takes its dominant type's color.</b> Labels on every block."),
+  { depth: 1 });
+UI.widget(UI.variant($("t1"), "T1-B", "Flat, one level, type bands", "One level, but <b>each folder block is split into bands</b> by its type mix (by bytes)."),
+  { depth: 1, folderFill: "bands" });
+UI.widget(UI.variant($("t1"), "T1-C", "Nested 3 levels with headers", "Folders nest 3 deep with a label header strip (SpaceSniffer style). Deepest blocks use their dominant type color."),
+  { depth: 3 });
+UI.widget(UI.variant($("t1"), "T1-D", "Nested to files, cushioned", "Nests all the way down to files (or per-type groups). <b>No headers, no labels</b>: shape and shading show structure (WinDirStat style). Read paths by hovering."),
+  { depth: "full", labels: false, cushion: true });
+
+// ---- T2
+const t2 = { start: "/tank", depth: 2 };
+UI.widget(UI.variant($("t2"), "T2-A", "Outline", "Every block and folder frame gets a <b>2px border in the status color</b>.",
+  ["direct: status color always visible"], ["borders compete with type colors; noisy when nested"]), { ...t2, statusMode: "outline" });
+UI.widget(UI.variant($("t2"), "T2-B", "Texture", "Unprotected is <b>hatched</b>, single-kind (mirror or backup only) is <b>dotted</b>, both is plain. Mixed folders show the unprotected share as a hatched band.",
+  ["type color stays clean", "works in greyscale"], ["mirror vs backup only are the same texture"]), { ...t2, statusMode: "hatch" });
+UI.widget(UI.variant($("t2"), "T2-C", "Dim what is safe", "Protected data is drawn <b>faint</b>, unprotected at full color. The map answers \"what is at risk\" by default.",
+  ["at-risk data pops out", "still shows types"], ["can't tell mirror from backup", "safe data is hard to read"]), { ...t2, statusMode: "dim" });
+UI.widget(UI.variant($("t2"), "T2-D", "Separate mode + filter", "A toggle <b>switches color between type and status</b>. Mixed folders become status bands. Filter buttons dim what you don't want (UI4).",
+  ["each mode is unambiguous", "filter answers R5 directly"], ["can't see both at once", "one more control"]),
+  { ...t2, colorMode: "status", controls: ["color", "filter"] });
+UI.widget(UI.variant($("t2"), "T2-E", "Status header + edge bar", "Folder <b>header strips</b> take the status color; leaf blocks get a thin <b>left edge bar</b>.",
+  ["status readable next to folder name", "type fill untouched"], ["edge bars vanish on small blocks"]), { ...t2, statusMode: "header" });
+UI.widget(UI.variant($("t2"), "T2-F", "Edge bar only", "No header color; every block gets a 5px <b>status bar on its left edge</b>.",
+  ["lightest touch"], ["easy to miss at a glance"]), { ...t2, statusMode: "corner" });
+
+// ---- T3
+const t3 = { start: "/tank/home/alice", depth: 3 };
+UI.widget(UI.variant($("t3"), "T3-A", "Breadcrumb + readout bar", "Full path, size, type and status in a fixed bar below the map.",
+  ["map never covered", "stable place to read"], ["eyes travel away from the cursor"]), { ...t3, readout: "bar" });
+UI.widget(UI.variant($("t3"), "T3-B", "Tooltip", "Details follow the cursor.",
+  ["no eye travel"], ["covers neighbors", "jumpy while moving"]), { ...t3, readout: "tooltip" });
+UI.widget(UI.variant($("t3"), "T3-C", "Linked linear tree", "A tree beside the map shows the current folder's chain and children. <b>Hovering a block expands its path in the tree.</b> Click rows to navigate.",
+  ["path shown as structure, not text", "tree doubles as navigation (merges with the folder-tree view)"], ["takes width", "tree jumps while hovering"]),
+  { ...t3, readout: "none", sideTree: true });
+
+// ---- T4
+const t4 = { start: "/tank", depth: 2, statusMode: "hatch", height: 400 };
+UI.widget(UI.variant($("t4"), "T4-A", "Side panel", "Right-hand panel: type table (logical size, count), status totals, size covered per replication (MP6), cache total. <b>Hover a type row to highlight it in the map.</b>",
+  ["everything for the current folder in one place", "doubles as the UI3 breakdown"], ["takes ~270px width"]), { ...t4, key: "side", controls: ["filter", "cache"] });
+UI.widget(UI.variant($("t4"), "T4-B", "Bottom strip", "A single stacked bar of type categories and one of status, with inline legends under the map.",
+  ["full map width", "proportions readable at a glance"], ["no counts, no per-extension rows", "no replication breakdown"]), { ...t4, key: "bottom" });
+UI.widget(UI.variant($("t4"), "T4-C", "Overlay key + details drawer", "A small legend floats in the map corner; <b>details ▸</b> expands the stats in place.",
+  ["map gets maximum space"], ["covers part of the map", "stats hidden by default"]), { ...t4, key: "overlay", readout: "bar" });
+
+// ---- T5
+const t5 = { start: "/tank/photos", depth: 2 };
+UI.widget(UI.variant($("t5"), "T5-A", "Group loose files by type", "Named files up to a limit; the rest of a folder's files become one block per extension (\"31k × .jpg\").",
+  ["type is still visible", "bounded block count"], ["some names lost in wide folders"]), { ...t5, loose: "perExt" });
+UI.widget(UI.variant($("t5"), "T5-B", "One \"files here\" block", "All of a folder's own files merge into <b>one block</b>, split into type bands.",
+  ["clear folder vs file split"], ["big loose-file folders become one undifferentiated block"]), { ...t5, loose: "single", folderFill: "bands" });
+UI.widget(UI.variant($("t5"), "T5-C", "Size threshold bucket", "Items under 0.4% of the current folder merge into <b>\"N smaller items\"</b> (grey).",
+  ["calm map, fewer slivers"], ["hides many small folders (thumbs)", "type of the bucket unknown"]), { ...t5, loose: "threshold" });
+
+// ---- T6
+const t6 = { start: "/tank/home/alice", depth: 2 };
+UI.widget(UI.variant($("t6"), "T6-A", "Category", "10 categories, one hue each.", ["learnable legend"], ["mp4 and mkv look the same"]), { ...t6, colorMode: "category" });
+UI.widget(UI.variant($("t6"), "T6-B", "Category hue, extension shade", "Each extension gets a lightness/hue shift within its category.", ["families stay together, types still separable"], ["shades hard to name in a legend"]), { ...t6, colorMode: "ext" });
+UI.widget(UI.variant($("t6"), "T6-C", "Top 10 extensions", "The 10 largest extensions on the host get distinct colors, everything else grey.", ["exact, nameable"], ["most small types turn grey", "colors shift between hosts"]), { ...t6, colorMode: "topN" });
+
+// ---- T7
+const t7Body = UI.variant($("t7"), "T7-A", "Simulated scan", "Walked folders show at their walked size; <b>dashed outline</b> and \"≥\" mark folders still being walked. The shaded block is space reported by <code>zfs list</code> but not yet walked. At 100%, the grey hatched blocks in <code>svc</code> and <code>home/alice</code> are unreadable space (estimated, no root).");
+const slider = h('<div class="toggles" style="align-items:center;margin-bottom:6px">scan progress <input type="range" min="5" max="100" value="35" style="width:260px"> <span class="mono">35%</span></div>');
+t7Body.appendChild(slider);
+const t7map = document.createElement("div"); t7Body.appendChild(t7map);
+const t7w = UI.widget(t7map, { start: "/tank", depth: 2, scanT: 0.35, height: 420 });
+slider.querySelector("input").oninput = (e) => { slider.querySelector("span").textContent = e.target.value + "%"; t7w.set({ scanT: e.target.value / 100 }); };
+</script>
+</body>
+</html>
