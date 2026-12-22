@@ -65,3 +65,25 @@ From the user's review:
 - Skipping caches during a scan is a first-slice option, off by default (new SC9). It goes in now because the index format needs a flag for it. UI5 now also shows the size of hidden caches and how much is unprotected, and G5's estimate says it includes folders left out on purpose.
 - Requirement IDs in module docs stay plain text. Links would need a definition line per ID in every file, and rustdoc doesn't check the anchors.
 - The two cache settings are named by who acts: `scan_caches` in `[scan]` is what this tool does (default true), and `includes_caches` in `[[replication]]` is what the backup or mirror does. The second is required, because a wrong default would show caches as protected when they aren't.
+
+## Outcome
+- Created the Rust skeleton: module docs lay out the architecture and test strategy, starting at `src/lib.rs`. `scan` and `serve` parse their arguments and report that they aren't implemented.
+- Moved the requirements into `src/requirements.rs`, leaving a pointer in the old file.
+- Added the Svelte UI skeleton in `web/`, and embedding in `build.rs`.
+- Added `cargo xtask checks` (planning check, nix format, web, fmt, clippy, tests, docs) and `cargo xtask web`. Checks whose tool is missing are listed as skipped.
+- Added `default.nix`, a thin `flake.nix`, and the license.
+- Verified: checks pass with all tools, and in a clean copy without node and nix. `nix build` passes. A release build without the web UI fails with a clear message.
+
+Follow-ups, in order, for the first slice:
+1. Index: `format`, `writer`, `reader` and `tree`. Pick compression and checksum. Measure size on disk and in memory at 5M generated entries (05 only estimated memory).
+2. Scan: `mounts`, `zfs` and `walk`, with the test tree generator. `scan` works from the CLI, including partial results.
+3. Protection: `protect`, pure, with the most test cases.
+4. Treemap rendering spike (from [[vision/03-ui-sketches/plan]]): 10^5 to 10^6 visible files on canvas or WebGL, with a pixel cutoff, hit-testing and an update every second. Its result sets how far the server prunes. Can run at any point before 5.
+5. View and serve: `view`, `live` and `api`. Pick the HTTP library.
+6. Web UI: tree, treemap and side panel, following [[vision/03-ui-sketches/recommendations]].
+7. Rescan (SC7) from the CLI and the UI, and compaction.
+8. Replication view and live config check (MP5, MP6).
+
+Process friction:
+- Requirements linked to stories in `planning/`, but code docs can't. The story summaries now exist in two places.
+- An executor can't tell which category the follow-up implementation tasks belong to (already in [[meta/03-process-review/plan]]).
