@@ -9,6 +9,8 @@ Create skeleton project with terse structural comments laying out the architectu
 
 Base decisions on the requirements and first slice from [[vision/02-top-requirements/plan]] and the measurements from [[vision/05-scan-spike/plan]]. Where the design goes against a spike result, say why in `## Decisions`.
 
+Also update any requirements from the updates in [[vision/03-ui-sketches/recommendations]]
+
 ## Done when
 - barebones code project created with modules for key sections of the implementation and test
 - required dependencies added if there are any that are absolutely certain to meet the requirements
