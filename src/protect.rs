@@ -7,7 +7,7 @@
 //! - Rules match whole path components: `/a/b` doesn't cover `/a/bc`.
 //! - Config paths go through the index's mount aliases first, so a rule may name any
 //!   path that reaches the data.
-//! - Caches inside a covered folder are left out if the replication skips caches (MP3).
+//! - Caches inside a covered folder are covered only if the replication includes caches (MP3).
 //!   That is the only cache setting here. Leaving them out of the scan (SC9) is
 //!   in [`crate::scan`], and hiding them on screen (UI5) in [`crate::view::map`].
 //!   A skipped cache still gets a status, but adds no bytes.

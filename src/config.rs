@@ -36,10 +36,14 @@ pub struct Scan {
     /// Folders to leave out entirely.
     #[serde(default)]
     pub exclude: Vec<PathBuf>,
-    /// Whether to list `CACHEDIR.TAG` folders without scanning their contents.
-    /// Unrelated to [`Replication::skip_caches`].
-    #[serde(default)]
-    pub skip_caches: bool,
+    /// Whether this tool scans inside `CACHEDIR.TAG` folders. If not, they are
+    /// only listed. For what a backup does, see [`Replication::includes_caches`].
+    #[serde(default = "default_scan_caches")]
+    pub scan_caches: bool,
+}
+
+fn default_scan_caches() -> bool {
+    true
 }
 
 /// One mirror or backup, in the admin's own words (MP1, G4).
@@ -58,9 +62,10 @@ pub struct Replication {
     /// Folders not covered. The most specific rule wins (MP2).
     #[serde(default)]
     pub exclude: Vec<PathBuf>,
-    /// Whether `CACHEDIR.TAG` folders are left out (MP3).
-    #[serde(default)]
-    pub skip_caches: bool,
+    /// Whether the mirror or backup copies `CACHEDIR.TAG` folders (MP3).
+    /// Required, because a wrong default would show caches as protected when
+    /// they aren't.
+    pub includes_caches: bool,
 }
 
 /// The two independent axes of protection (MP2).
@@ -82,20 +87,20 @@ mod tests {
         let config: Config = r#"
             [scan]
             roots = ["/tank"]
-            skip_caches = true
+            scan_caches = false
 
             [[replication]]
             name = "offsite"
             kind = "backup"
             include = ["/tank/photos"]
-            skip_caches = true
+            includes_caches = false
             "#
         .parse()?;
         let expected = Config {
             scan: Scan {
                 roots: vec!["/tank".into()],
                 exclude: vec![],
-                skip_caches: true,
+                scan_caches: false,
             },
             replication: vec![Replication {
                 name: "offsite".into(),
@@ -103,10 +108,33 @@ mod tests {
                 description: String::new(),
                 include: vec!["/tank/photos".into()],
                 exclude: vec![],
-                skip_caches: true,
+                includes_caches: false,
             }],
         };
         assert_eq!(config, expected);
         Ok(())
+    }
+
+    #[test]
+    fn scans_caches_by_default() -> Result<(), toml::de::Error> {
+        let config: Config = "scan.roots = []".parse()?;
+        assert!(config.scan.scan_caches);
+        Ok(())
+    }
+
+    #[test]
+    fn replication_must_say_whether_it_includes_caches() {
+        let result = r#"
+            [scan]
+            roots = []
+
+            [[replication]]
+            name = "offsite"
+            kind = "backup"
+            include = []
+            "#
+        .parse::<Config>();
+        let message = result.err().map(|e| e.message().to_owned());
+        assert_eq!(message.as_deref(), Some("missing field `includes_caches`"));
     }
 }

@@ -49,7 +49,7 @@
 //! |---|---|---|---|
 //! | MP1 | Each replication in TOML has a name, kind (mirror or backup), freeform description (tool, destination, retention), include paths and exclude paths. | M2 | 1 |
 //! | MP2 | Mirror and backup are separate axes. A folder is mirrored if any mirror covers it, and backed up if any backup covers it, giving both, backup only, mirror only or neither. Within one replication, its most specific include or exclude path wins; its rules never affect another replication. Example: a backup of `a/` plus a mirror of `a/b/` makes `a/b/` both, and the rest of `a/` backup only. A folder whose contents differ is mixed, and shows the split by size. | M1 | 1 |
-//! | MP3 | Each replication says whether it skips caches. Cache folders take their status from that setting. | R6 | 1 |
+//! | MP3 | Each replication must say whether it includes caches. Cache folders take their status from that setting. | R6 | 1 |
 //! | MP4 | Status is computed from config plus index without rescanning. Edits to the config show in the view. | M1 | 1 |
 //! | MP5 | Config paths that don't exist in the index are flagged (typos, moved folders). | M1 | 1 |
 //! | MP6 | Total size covered by each replication. | M3 | 1 |
