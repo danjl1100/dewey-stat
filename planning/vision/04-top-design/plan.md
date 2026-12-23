@@ -64,3 +64,4 @@ Made by the executor, open to review:
 From the user's review:
 - Skipping caches during a scan is a first-slice option, off by default (new SC9). It goes in now because the index format needs a flag for it. UI5 now also shows the size of hidden caches and how much is unprotected, and G5's estimate says it includes folders left out on purpose.
 - Requirement IDs in module docs stay plain text. Links would need a definition line per ID in every file, and rustdoc doesn't check the anchors.
+- The two cache settings are named by who acts: `scan_caches` in `[scan]` is what this tool does (default true), and `includes_caches` in `[[replication]]` is what the backup or mirror does. The second is required, because a wrong default would show caches as protected when they aren't.
