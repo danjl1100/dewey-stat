@@ -5,12 +5,12 @@
 //! its checksum at the end of the file hasn't been fully written: readers stop before it.
 //!
 //! Records:
-//! - **Host**: hostname, scan start, roots and excludes. Always first.
+//! - **Host**: hostname, scan start and scan options (roots, excludes, skipped caches). Always first.
 //! - **Filesystem**: device or dataset, mountpoint, aliases, dataset totals.
-//! - **Folder**: id, flags (cache, unreadable), direct subfolders (id, name) and
+//! - **Folder**: id, flags (cache, not scanned, unreadable), direct subfolders (id, name) and
 //!   direct files (name, logical size, on-disk size, inode if hardlinked).
 //!   Written once the folder has been listed, after its parent's record. A
-//!   subfolder without a record of its own is still pending (UI6).
+//!   subfolder without a record of its own is still pending (UI6). A skipped cache (SC9) has a record with no contents.
 //! - **Rescan start / end**: the folder records between them replace everything
 //!   below one folder. Readers apply them at the end record, so an interrupted
 //!   rescan changes nothing.

@@ -11,6 +11,12 @@ fn totals_match_generated_tree() {
 
 #[test]
 #[ignore = "needs scan"]
+fn skipped_caches_are_listed_without_size() {
+    todo!("SC9")
+}
+
+#[test]
+#[ignore = "needs scan"]
 fn scanned_files_are_unchanged() {
     todo!("G1")
 }

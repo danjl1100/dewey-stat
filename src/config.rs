@@ -27,7 +27,7 @@ impl std::str::FromStr for Config {
     }
 }
 
-/// What to scan (SC1, SC2).
+/// What to scan (SC1, SC2, SC9).
 #[derive(Clone, Debug, PartialEq, Eq, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Scan {
@@ -36,6 +36,10 @@ pub struct Scan {
     /// Folders to leave out entirely.
     #[serde(default)]
     pub exclude: Vec<PathBuf>,
+    /// Whether to list `CACHEDIR.TAG` folders without scanning their contents.
+    /// Unrelated to [`Replication::skip_caches`].
+    #[serde(default)]
+    pub skip_caches: bool,
 }
 
 /// One mirror or backup, in the admin's own words (MP1, G4).
@@ -78,6 +82,7 @@ mod tests {
         let config: Config = r#"
             [scan]
             roots = ["/tank"]
+            skip_caches = true
 
             [[replication]]
             name = "offsite"
@@ -90,6 +95,7 @@ mod tests {
             scan: Scan {
                 roots: vec!["/tank".into()],
                 exclude: vec![],
+                skip_caches: true,
             },
             replication: vec![Replication {
                 name: "offsite".into(),

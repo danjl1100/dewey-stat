@@ -16,7 +16,7 @@
 //! | G2 | Doesn't run backups, mirrors, or the admin's verification snippets. | M2, V2 | 1 |
 //! | G3 | One admin. No per-user views, no value scoring. | M3, R4 | 1 |
 //! | G4 | No built-in list of backup tools. Replications are described in the admin's own words. | M2 | 1 |
-//! | G5 | Runs as a normal user. Reports the count of folders it couldn't read, rather than failing. Where a dataset total is known (SC1), also estimates the unread bytes: `referenced` minus walked on-disk size. | R1 | 1 |
+//! | G5 | Runs as a normal user. Reports the count of folders it couldn't read, rather than failing. Where a dataset total is known (SC1), also estimates the bytes not scanned or unreadable: `referenced` minus walked on-disk size. This includes excluded folders (SC2) and skipped caches (SC9). | R1 | 1 |
 //! | G6 | Admin inputs are plain-text TOML. The tool manages only the index and caches it can rebuild. | M2, V2 | 1 |
 //! | G7 | No network calls except serving the local UI and reading sources the admin configures. | A1 | 1 |
 //!
@@ -32,6 +32,7 @@
 //! | SC6 | Publishes partial results during a scan, so finished folders can be browsed. | R8 | 1 |
 //! | SC7 | Rescans one folder and updates the totals above it, without a full rescan. Works from the CLI, and from the UI on a stored index, but only on the host that was scanned. | R9 | 1 |
 //! | SC8 | Detects mass change or deletion between scans or snapshots. | H3 | L: measured as feasible per zfs dataset without root (`written` and `referenced` deltas), but the review loop doesn't need it. |
+//! | SC9 | Optionally skips the contents of `CACHEDIR.TAG` folders. They are still listed, with unknown size. Off by default, because finding useful data in caches needs their sizes. | R6, R7 | 1 |
 //!
 //! ## Index
 //!
@@ -64,7 +65,7 @@
 //! | UI2 | Move from the top level down to a single folder and back. The current path is always shown. | R2 | 1 |
 //! | UI3 | File-type breakdown (size and count) for the current folder. | R3 | 1 |
 //! | UI4 | Protection status is shown next to size and type, with four filters that combine: both, backup only, mirror only, neither. | R4, R5 | 1 |
-//! | UI5 | Cache folders are hidden by default and can be shown. | R6 | 1 |
+//! | UI5 | Cache folders are hidden by default and can be shown. While hidden, their total size is still shown, and how much of it is unprotected. | R6 | 1 |
 //! | UI6 | Shows scan progress and marks folders that are incomplete. | R8 | 1 |
 //! | UI7 | Stays responsive at the scale targets, including during a scan. | R7, R8 | 1 |
 //! | UI8 | Each size number says whether it is logical or on disk. The first slice displays logical size. | R1, M3 | 1 |
