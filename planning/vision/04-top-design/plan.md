@@ -59,4 +59,8 @@ Made by the executor, open to review:
 - One library crate plus `xtask`. Splitting the pure modules into crates can wait until build times or misuse call for it.
 - Dependencies are limited to `clap`, `eyre`, `serde` and `toml`. The HTTP server, compression, checksum and file watching libraries are left to the tasks that need them.
 - TypeScript 6, because svelte-check's support for 7 is experimental.
-- The requirements in the crate docs carry one-line story summaries, because code docs don't cite `planning/`. No requirement changed in meaning.
+- The requirements in the crate docs carry one-line story summaries, because code docs don't cite `planning/`.
+
+From the user's review:
+- Skipping caches during a scan is a first-slice option, off by default (new SC9). It goes in now because the index format needs a flag for it. UI5 now also shows the size of hidden caches and how much is unprotected, and G5's estimate says it includes folders left out on purpose.
+- Requirement IDs in module docs stay plain text. Links would need a definition line per ID in every file, and rustdoc doesn't check the anchors.
