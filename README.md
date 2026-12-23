@@ -19,4 +19,16 @@ For home server admins who want to know that their important files are protected
 - It doesn't run backups, mirrors, or your verification steps. It shows you where things stand and leaves the actions to you.
 - It doesn't replace backup monitoring like healthchecks.io or Uptime Kuma.
 
-Status: planning. Full user stories: `planning/vision/01-user-stories/user-stories.md`. Requirements: `planning/vision/docs/requirements.md`.
+## Development
+
+Status: skeleton, nothing works yet. The architecture and requirements are in the code docs: `cargo doc --open`, starting at `src/lib.rs`.
+
+- `cargo xtask checks` runs all linters and tests.
+- `cargo xtask web` builds the web UI (needs node). Without it, debug builds show a placeholder page and release builds fail.
+- `nix build` builds everything, including the web UI.
+
+User stories: [`planning/vision/01-user-stories/user-stories.md`](planning/vision/01-user-stories/user-stories.md).
+
+## License
+
+GPL-3.0-or-later, see [`COPYING`](COPYING).
